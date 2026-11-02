@@ -1,0 +1,131 @@
+## 2026-11-01 — nvidia-persistenced skipped without NVIDIA hardware; test manifest check
+
+- `nvidia-persistenced.service` exits with an error when no NVIDIA device is present, which made the NVIDIA image test "no failed systemd units" fail in the GPU-less test VM. A unit drop-in (`src/nvidiapreinstall/usr/lib/systemd/system/nvidia-persistenced.service.d/hardware.conf`) adds an `ExecCondition` on the PCI vendor ids in sysfs, so the unit is skipped (not failed) on machines without an NVIDIA GPU. Condition logic checked locally (exit 1 without the vendor id, 0 with it); proven in the pipeline only by the next image test.
+- `make test` now runs the shared manifest checker instead of a name/diag line count that also counted the `categories` entries; the SSH host key test diag points to `sshd-keygen`.
+
+## 2026-10-30 — cross-references re-anchored after the docs/ fold
+
+- Audit of every file deleted from the tracked `docs/` tree (commit 2570fdc)
+ against this wiki: content fully covered (architecture → Handoff-Architecture,
+ justifications/decisions → Handoff-Decisions, all eight inconsistency audits
+ and the N/A notices → Handoff-Known-Issues, one-liners included).
+- Gaps found were dangling references, not missing content:
+ `docs/justifications.md` / `docs/decisions.md` citations in
+ [TD-20261018-no-image-signature-policy](tech-debt/TD-20261018-no-image-signature-policy),
+ [TD-20261018-reusable-workflow-main-ref](tech-debt/TD-20261018-reusable-workflow-main-ref),
+ [TD-20261018-unpinned-base-images](tech-debt/TD-20261018-unpinned-base-images)
+ and [Kernel patches](kernel-patches) now point at the matching
+ [Handoff-Decisions](Handoff-Decisions) sections.
+
+## 2026-10-29 — docs/ tree folded into this wiki
+
+- The repository `docs/` directory is gone, replaced by a direct
+ `docs -> ../debian-bootc.wiki` symlink. Handoff-Architecture now carries
+ the former architecture.md + overview (citations re-anchored),
+ Handoff-Decisions gained the standing decision record and the long-form
+ trade-offs, Handoff-Known-Issues gained the audit and tech-debt record
+ (TD index and the code-quality / docker / security audits). The rest of
+ the tree (glossary, repo-map, coding-rules, conventions, gotchas,
+ operations, reference, minimal, testing-quality, kernel-patches, AGENTS)
+ stays as dedicated wiki pages at their former relative paths.
+# Handoff — changes
+
+## 2026-10-30 — post-build stages replayed artefact-only (first real boot-test data)
+
+- The Full Pipeline kept failing before the image-test stage could ever run;
+ the stages were replayed on the artefacts-only relay (root access per the private access note,
+ podman/QEMU/KVM, no install): base + main image built from the published
+ APT repo, `install-fs.sh` install, OVMF boot, RAM gate, all 45 manifest
+ tests + reboot phase exercised, and the `-gaming` twin built + linted.
+- First boot-test findings (all reproducible):
+ - stale published `ifupdown2` deb: the shipped `ifupdown2-autoconf` probes
+ DHCP with `dhclient -timeout 6`, unsupported by trixie's dhclient
+ (4.4.3-P1) → the interface stays `manual`, no IP, the boot test can never
+ reach SSH. The repo copy (fe8ad6a) already drops the flag — the fix rides
+ in the next debs rebuild (the pipeline picks it up; replay validated the
+ current script obtains a lease and the interface gets routable 10.0.2.15).
+ - images carry no version stamp: bootc writes
+ `/sysroot/.bootc-aleph.json` from the OCI metadata and trixie's bootupctl
+ (0.3.2) parses it with a STRICT string schema — null `version`/`timestamp`
+ failed `bootloader-update.service` on EVERY boot. Fixed with
+ `IMAGE_VERSION`/`IMAGE_CREATED` labels + CI build args (replayed end-to-end:
+ the service is active and no failed units remain).
+ - three manifest tests never passed on a healthy image: the two-deployment
+ count pattern (`*.0` alone could never reach 2), the mask-cycle leaving
+ `bootc-fetch-apply-updates.timer` failed for the later "no failed systemd
+ units" check, and two rollback checks using guest `jq` the image does not
+ ship. All four fixed in `workflows/tests.yml`; full replay now 44/44
+ executed tests green (RAM gate disabled on that lane).
+ - RAM idle gate: the 10-15 MiB budget is unreachable on the main image
+ (~305-320 MiB boot-fresh resident: systemd+journald+udevd+logind+
+ netavark+wpa_supplicant). CI now wires the budget per lane (15 for
+ minimal, 0 for main until a real budget is decided).
+ - live run 40967857374 (the rerun after the wiki-symlink fix): the arm64
+ boot-test lanes still fail at the firmware level — AAVMF finds no
+ bootable local option and falls back to PXE ("Could not retrieve NBP
+ file size"). PENDING: reproduce the arm64 install under TCG/AAVMF with
+ the same harness (qemu-system-aarch64 + qemu-efi-aarch64, unavailable on
+ the replay host where nothing may be installed).
+
+## 2026-10-30 — kernel-patch unit tests follow the CI standard helper
+
+- `e4ce407` the kernel lane retired `workflows/bootc-debs-builder/lib/`
+ `kernel-patches.sh` (DaemonCores-CI `fb5b1a8`): the primitives live in
+ `scripts/kernel_helpers.sh` with the new argument order
+ (`kernel_apply_patches <manifest> <arch> <version> <tree> [class]`).
+ The unit tests source the standard helper now; the stage-order test
+ keeps its two patches on independent files because the all-or-nothing
+ dry-run runs on the pristine tree (chained patches are the guard's
+ refusal). Suite back to 75 green.
+
+## 2026-10-30 — HELPERS_VER bump after deb_helpers re-verifications
+
+- DaemonCores-CI `deb_helpers.sh` gained the lost `deb_overlay_tree`
+ re-checks (rewritten `Version:` grep + `EXTRA_EXEC` existence/exec)
+ and `--remove-empty-files` for deletion patches
+ (proxmox-kernel-helper conversion in DaemonCores-VE) → `HELPERS_VER: 2`
+ on the overlay-tree entry here; no build change.
+
+## 2026-10-30 — manifest variants conversion
+
+- `fe8ad6a` ifupdown2 and systemd-timesyncd repackaged as one overlay-tree
+ class via manifest variants (house packages.yml format): dirs renamed
+ (`ifupdown2postinstall`→`ifupdown2`,
+ `timesyncpostinstall`→`systemd-timesyncd`), `+bootc8`/`+bootc1`
+ version suffixes, EXTRA_EXEC hooks, Makefile/docs/tests realigned;
+ 19 expanded entries, pytest 57 OK, doc lints OK.
+- `2d3a070` +bootc8 bump with serial-logged DHCP4 probe diagnostics
+ (replaces the earlier silent behaviour of `d70173b` +bootc7, which only
+ dodged a stale CDN cache).
+
+## 2026-10-21/24 — probe hook and boot contract
+
+- `a58526d` probe hook moved to `/usr/sbin` (dpkg conflict avoided);
+ `6318c13` static no-op probe shipped under `/usr/lib/ifupdown2`;
+ `68197e6` executable no-op script instead of a `/dev/null` hook.
+- `c87f9b8` ssh: ostree-incompatible conditions cleared, `/etc/ssh`
+ created at boot; `12e423e` host keys generated after ostree-remount.
+- `a46b34c` networking drop-in ordered `After=ostree-remount.service`;
+ `06dbe78` + `4a9b36e` shipped the missing `/etc/issue.tpl` with an
+ issue template bump (+bootc5).
+
+## 2026-10-20/21 — pipeline and tests
+
+- `0db93ab` kernel version tracked to force a module rebuild on kernel
+ bump; `2297f4e` patch lock auto-regenerated on version bump.
+- `bfe4f82` boot/reboot SSH timeouts reduced from 900s/300s to 60s each.
+- `d7e0e6c` gen-recipe.py moved into `src/buildisopreinstall`;
+ `ae3f69d` `basepostinstall` added for scripts shared by both images;
+ `eb5c2ee` ostreelayout and signaturepolicy folded into postinstall
+ directories; `839d0b4` autoupdate command shipped from there.
+- `195c5b7` installer: automatic-updates switch written to the installed
+ `/etc` by fisherman (the not-implemented-notion docs line reverted in
+ `bf9c2a0`).
+- `9aaf0d9` docs(decisions): podman layer cache recorded; the planned
+ move to Docker with GitHub Actions noted.
+
+## 2026-10-22 — docs gates
+
+- `153c13b` HEALTHCHECK citations repaired + pre-commit docs gate added;
+ `b9379e0` packages.yml line citations refreshed after manifest
+ changes (+11 lines).

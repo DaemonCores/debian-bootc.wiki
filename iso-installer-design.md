@@ -1,0 +1,68 @@
+# ISO installer build model
+
+Research note for : can `apt2ostree` install with apt onto an existing image the way `dnf` is used in Universal Blue, and can the image installed to disk be the clean base image (no installer "dirty" layer) with what is stored on the ISO? Every load-bearing claim carries a source. Citations follow the project grammar — `[src: url: ...]`, `[src: file: <path>:<line>]`.
+
+## Question 1 — apt2ostree: an apt installer on an existing image?
+
+**Answer: no.** `apt2ostree` is not a package-layering tool. Its own README defines it as a builder of images from scratch:
+
+> "performs the same task as debootstrap/multistrap but the output is an ostree tree rather than a rootfs in a directory"
+> [src: url: https://github.com/stb-tester/apt2ostree]
+
+Its pipeline never takes a base image as input. It starts from a package list:
+
+> "From a list of packages we perform dependency resolution and generate a "lockfile" that contains the complete list of all packages."
+> [src: url: https://github.com/stb-tester/apt2ostree]
+
+The stages are: a modified aptly produces the lockfile, ninja unpacks the listed `.deb`s into an ostree tree (stage 1) and runs `dpkg --configure -a` in a chroot on that tree (stage 2) [src: url: https://github.com/stb-tester/apt2ostree]. A third-party walkthrough of the tool describes the same pipeline and adds a maintenance warning: several README commands were wrong, and the author of the article never completed the restore-from-ostree stage [src: url: https://zenn.dev/hodagi/articles/35b3bba39cd113]. The project carries no release or CI story promising stability; its README's provenance section points to 2018 mailing-list discussions [src: url: https://github.com/stb-tester/apt2ostree].
+
+Consequence for the wanted design ("integrate apt2ostree into the 2 official images", "install the installer programs in the ISO after image setup"): `apt2ostree` could only rebuild an image from a package list it bootstraps itself. It cannot take the published base image as input and apt-install additional packages onto it, so it cannot serve the goal.
+
+## Question 2 — the Universal Blue model, and its apt equivalent
+
+Universal Blue builds derived images by picking a base with `FROM` and running the package manager at container build time:
+
+> "To choose a base image, simply modify the line in the container file starting with `FROM`"
+> — the base "will be the image your image derives from, and is your starting point for modifications" [src: url: https://github.com/ublue-os/image-template]
+
+The template's `build_files/build.sh` — "is called from your Containerfile", "the best place to install new packages" [src: url: https://github.com/ublue-os/image-template] — does exactly that:
+
+```
+dnf5 install -y tmux
+```
+[src: url: https://raw.githubusercontent.com/ublue-os/image-template/main/build_files/build.sh]
+
+The bootc documentation states this is the intended model for both package managers generically:
+
+> "the default usage of package managers such as `apt` and `dnf` will be at container build time"
+> [src: url: https://raw.githubusercontent.com/containers/bootc/main/docs/src/bootc-package-managers.7.md]
+
+So the apt equivalent of "how dnf works in ublue" is a Containerfile `FROM <base image>` plus `RUN apt install ...` — the base image must carry apt, which ours does (APT sources and the project GPG key are part of the base, see [building](building)).
+
+## Question 3 — installing the clean base from an ISO (no dirty layer)
+
+**Answer: yes, supported upstream.** The ISO builder treats the live environment and the on-disk install as two separate container references:
+
+- The live environment: the container image is converted to a squashfs filesystem and put into `/LiveOS/squashfs.img` in the ISO [src: url: https://osbuild.org/docs/developer-guide/projects/image-builder/advanced/bootc/isos/].
+- The on-disk install: an optional payload flag embeds a second container — copied from the host's container storage into `/var/lib/containers/storage` of the ISO squashfs — and the install then uses that local store; without that flag the installer pulls the image from the registry at install time (net-install) [src: url: https://osbuild.org/docs/developer-guide/projects/image-builder/advanced/bootc/isos/].
+
+The current flag name is `--installer-payload-ref`, help string "bootc installer payload ref"; the upstream CLI source mentions a former `--bootc-installer-payload-ref` alias that is no longer implemented [src: url: https://raw.githubusercontent.com/osbuild/image-builder/main/cmd/image-builder/bib_cmd.go]. The upstream docs page still uses the pre-rename name [src: url: https://osbuild.org/docs/developer-guide/projects/image-builder/advanced/bootc/isos/], so the binary's `--help` stays the reference — a rename that drifts past `:latest` fails the CI ISO job visibly.
+
+## Resolution here
+
+- `apt2ostree` is dropped: it was never an "install with apt onto an image" tool, so the premise is unachievable and no integration of it can exist.
+- The ublue-equivalent mechanism is what the repo already uses: `Containerfile.iso` derives `FROM` the official base image (`Containerfile.iso:31`, default `ghcr.io/daemoncores/debian-bootc:latest_${ARCH}` at `Containerfile.iso:30`) and adds the installer stack with `apt install` (`Containerfile.iso:61`).
+- The dirty-layer goal is what `--installer-payload-ref` delivers offline: the ISO workflow passes `--installer-payload-ref "${PAYLOAD}"` (`workflows/iso-builder.yml:160` in DaemonCores-CI) so the image written to disk is the clean base, while the live environment carries the installer; the net-install builds omit the flag (`workflows/iso-builder.yml:157`).
+- Net effect, matching the original intent of /: the image stored on the ISO and the image installed are the official base, the installer layer exists only inside the live environment.
+
+Decision recorded in [Handoff-Decisions](Handoff-Decisions) .
+
+## Sources
+
+- apt2ostree README — https://github.com/stb-tester/apt2ostree
+- apt2ostree walkthrough (pipeline detail, caveats) — https://zenn.dev/hodagi/articles/35b3bba39cd113
+- Universal Blue image template — https://github.com/ublue-os/image-template
+- Universal Blue build script — https://raw.githubusercontent.com/ublue-os/image-template/main/build_files/build.sh
+- bootc package-manager integration — https://raw.githubusercontent.com/containers/bootc/main/docs/src/bootc-package-managers.7.md
+- image-builder (bootc-image-builder successor) ISO docs — https://osbuild.org/docs/developer-guide/projects/image-builder/advanced/bootc/isos/
+- upstream CLI source, flag declarations — https://raw.githubusercontent.com/osbuild/image-builder/main/cmd/image-builder/bib_cmd.go
