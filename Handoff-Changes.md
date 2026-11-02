@@ -1,3 +1,15 @@
+## 2026-11-02 — Debian-capable bootc-image-builder image (Containerfile.bib)
+
+- A `bib_<arch>` image is now built with the other images: `Containerfile.bib`
+ rebuilds the `image-builder` binary inside the upstream bootc-image-builder
+ runtime from a pinned-by-digest base (sha256:4d8a0d...f05) with the Debian
+ ISO path overlay in `workflows/bootc-debs-builder/bootc-image-builder-src`
+ (`.patch` + `patches.lock.json`, hashed by the content hash). `iso-builder`
+ prefers the product `bib_<arch>` image and falls back to the upstream
+ builder when the product ships none. `python3-mako` is added to the bib
+ runtime for the lorax anaconda-tree stage, and the selinux setfiles
+ pre-compiled `.bin` regex conflict is neutralised at build time.
+
 ## 2026-11-01 — nvidia-persistenced skipped without NVIDIA hardware; test manifest check
 
 - `nvidia-persistenced.service` exits with an error when no NVIDIA device is present, which made the NVIDIA image test "no failed systemd units" fail in the GPU-less test VM. A unit drop-in (`src/nvidiapreinstall/usr/lib/systemd/system/nvidia-persistenced.service.d/hardware.conf`) adds an `ExecCondition` on the PCI vendor ids in sysfs, so the unit is skipped (not failed) on machines without an NVIDIA GPU. Condition logic checked locally (exit 1 without the vendor id, 0 with it); proven in the pipeline only by the next image test.
