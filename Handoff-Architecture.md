@@ -183,7 +183,7 @@ flowchart LR
 ## Key patterns
 
 ### Thin-caller CI
-`.github/workflows/pipeline.yml` only declares triggers (push to `main`, monthly cron, `workflow_dispatch` checkboxes), permissions and concurrency; the whole job graph (plan, env, debs, image, iso) lives in `DaemonCores-CI/full-pipeline.yml@main` [src: file: .github/workflows/pipeline.yml:3] [src: file: .github/workflows/pipeline.yml:17]. On push, a plan job diffs the change so untouched stages auto-skip; a newer push cancels the in-progress run [src: file: .github/workflows/pipeline.yml:8] [src: file: .github/workflows/pipeline.yml:65].
+`.github/workflows/pipeline.yml` only declares triggers (push to `main`, monthly cron, `workflow_dispatch` checkboxes), permissions and concurrency; the whole job graph (plan, env, debs, image, iso) lives in `DaemonCores-CI/full-pipeline.yml@main` [src: file: .github/workflows/pipeline.yml:3] [src: file: .github/workflows/pipeline.yml:18]. On push, a plan job diffs the change so untouched stages auto-skip; a newer push cancels the in-progress run [src: file: .github/workflows/pipeline.yml:8] [src: file: .github/workflows/pipeline.yml:65].
 
 ### Declarative manifests consumed by shared workflows
 Repo-specific behaviour is expressed as YAML data, not workflow code: `workflows/env.yml` (build-env phases), `workflows/bootc-debs-builder/packages.yml` (one entry per package with `deps`, `sources`, `env`, verbatim `build` script) and `workflows/tests.yml` (runtime tests) [src: file: workflows/env.yml:3] [src: file: workflows/bootc-debs-builder/packages.yml:4] [src: file: workflows/tests.yml:5]. `deps` become topological build waves so independent packages build in parallel [src: file: docs/Handoff-Architecture.md:36].

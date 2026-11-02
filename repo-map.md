@@ -60,7 +60,7 @@ Local, untracked tool state (not part of the project): `lancedb/` (empty index d
 | `Containerfile.iso` | Installer ISO image; runs `gen-recipe.py` [src: file: Containerfile.iso:61] |
 | `workflows/bootc-debs-builder/packages.yml` | Every custom `.deb`: deps, hashed sources/env, verbatim build script [src: file: workflows/bootc-debs-builder/packages.yml:1] |
 | `workflows/tests.yml` | Runtime tests run over SSH on the QEMU-booted image; every test needs a `diag` [src: file: workflows/tests.yml:9] |
-| `.github/workflows/pipeline.yml` | CI triggers, dispatch inputs and concurrency; delegates to DaemonCores-CI [src: file: .github/workflows/pipeline.yml:17] |
+| `.github/workflows/pipeline.yml` | CI triggers, dispatch inputs and concurrency; delegates to DaemonCores-CI [src: file: .github/workflows/pipeline.yml:18] |
 | `workflows/bootc-debs-builder/kernel/config` | Base kernel configuration for the common kernel image [src: file: workflows/bootc-debs-builder/kernel/config:1] |
 
 ## Auto-generated files
