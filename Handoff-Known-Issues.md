@@ -56,7 +56,7 @@ Upstream releases come from `https://api.github.com/repos/<owner>/<repo>/release
 **CI** (`.github/workflows/pipeline.yml`, `.github/workflows/docs-wiki-sync.yml`):
 - `StrictHostKeyChecking=no`: verified absent in this repo.
 - Quality gate before publish: delegated to the shared workflow. `workflows/tests.yml:1-3` states that a failing QEMU test blocks the push, and the shared `bootc-build.yml` confirms it: the "Boot-test the image" step runs before "Push" in the same job, so a test failure stops the push (installer `iso` tag excepted, lint-only) [src: url: https://github.com/DaemonCores/DaemonCores-CI/blob/main/.github/workflows/bootc-build.yml].
-- `pull_request_target`: verified absent. The only triggers are push, schedule and workflow_dispatch (`.github/workflows/pipeline.yml:17-26`).
+- `pull_request_target`: verified absent. The only triggers are push, schedule and workflow_dispatch (`.github/workflows/pipeline.yml:18-27`).
 - Pinned action versions: the shared workflows are pinned to the moving `@main` branch → [TD-20261018-reusable-workflow-main-ref](tech-debt/TD-20261018-reusable-workflow-main-ref).
 - CI secret sourcing: Not evaluated safely (requires Kronn's local secret scanner). Safe signal: neither workflow file references `secrets.` directly; both use `secrets: inherit`.
 
