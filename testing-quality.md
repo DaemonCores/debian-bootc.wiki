@@ -45,7 +45,7 @@ All runtime suites are section groups in `workflows/tests.yml` (50 tests, each w
 | bootc / ostree / immutability / service stability / automatic updates [src: file: workflows/tests.yml:63] | 13 | all targets |
 | bootloader / secure boot [src: file: workflows/tests.yml:176] | 9 | 5 × `arch: amd64` (bootupd present and metadata, signed GRUB, shim, SB cert); 3 category tests: UEFI Secure Boot enforced on `signed` and `unsigned-kernel`, module-signature enforcement on `signed`, no enforcement on `unsigned-kernel`; arm64 boot stack (GRUB or U-Boot) on the `signed` and `uboot` categories [src: file: workflows/tests.yml:239] |
 | kernel / initramfs / dracut [src: file: workflows/tests.yml:250] | 4 | all targets |
-| module signing (derived from the modules, adapts to the CI option) [src: file: workflows/tests.yml:255] | 4 | all targets; an unsigned module must be refused only when the build is signed |
+| module signing (derived from the modules, adapts to the CI option) [src: file: workflows/tests.yml:261] | 4 | all targets; an unsigned module must be refused only when the build is signed |
 | filesystems (btrfs) [src: file: workflows/tests.yml:372] | 2 | `arch: amd64` |
 | podman [src: file: workflows/tests.yml:390] | 2 | `arch: amd64` |
 | networking / repacked packages (includes the SSH host-key check) [src: file: workflows/tests.yml:403] | 7 | sshd: `arch: amd64`; the rest: all targets |
@@ -68,7 +68,7 @@ Build-time suites: 11 labelled content checks across the `packages.yml` build sc
 
 - `bootc-finalize`, `firstboot-user-setup`, `policy-rc.d`: no unit tests (only the helpers of `firstboot-user-setup` are unit-tested, not the script as a whole) [src: file: tests/unit/test_firstboot_helpers.py:1].
 - `make e2e` has only been exercised up to its prerequisite check (no `/dev/kvm` in the dev container); the full boot path is validated by CI only.
-- Installer ISOs (`Containerfile.iso`, `bootc-installer`): `workflows/tests.yml` has no installer/ISO test; the build only checks that the launcher and GResource bundle exist [src: file: workflows/bootc-debs-builder/packages.yml:1767].
+- Installer ISOs (`Containerfile.iso`, `bootc-installer`): `workflows/tests.yml` has no installer/ISO test; the build only checks that the launcher and GResource bundle exist [src: file: workflows/bootc-debs-builder/packages.yml:1638].
 - `fisherman`: no runtime test in `workflows/tests.yml` [src: file: workflows/bootc-debs-builder/packages.yml:1609].
 - arm64 image: only the boot-stack test is arm64-specific [src: file: workflows/tests.yml:239]; bootloader, btrfs, podman and sshd tests are amd64-only. The other networking tests run on all targets.
 - Raspberry Pi `.img` artifacts (`run_img_rpi`): no boot test in this repo [src: file: .github/workflows/pipeline.yml:44].
