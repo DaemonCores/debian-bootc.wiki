@@ -1,5 +1,34 @@
 # Handoff — Changes
 
+## 2026-11-03 — kernel-pve build un-duplicated from debian-bootc; patch parity across the two kernels
+
+- Owner order: the kernel-pve BUILD belongs to DaemonCores-VE (the image that
+ consumes the kernel); debian-bootc was carrying a duplicate build entry
+ (`726c454`).
+- The duplicate is GONE: the `kernel-pve` build entry (packages.yml, the
+ block + KERNEL_DATA_DIR logic + its native patch list + the staged trixie
+ keyring fix) is removed from debian-bootc. debian-bootc keeps the DATA as
+ data only: `workflows/bootc-debs-builder/kernel-pve/patches.yml` (the
+ canonical XanMod list) and `kernel-pve/kconfig/` (base + GPU + flavour
+ fragments).
+- PATCH PARITY (owner correction, in force): the debian kernel applys the
+ SAME XanMod set — the `linux-image` build calls
+ `kernel_apply_patches workflows/.../kernel-pve/patches.yml` on amd64 in
+ addition to its own anchor patches (`&kernel-patches`: bore, rocknix), and
+ merges the shared kconfig fragments (`kernel-pve/kconfig/x86-common.cfg` +
+ `gpu/{amd,intel,nvidia}.cfg`, `KERNEL_GPU` env, `none` disables). The
+ x64vN flavour fragments stay the PVE lane's flavour concept. Verify by the
+ CI build: the debian kernel deb carries the applied set (the
+ `kernel_apply_patches` chain, dry-run all-or-nothing).
+- The PVE lane consumes the SAME list by pinned commit + sha256 of
+ debian-bootc (the GPU kconfig hash-export pattern, bef03ff extended to the
+ patch list and the base kconfig fragment) — one list, two consumers, no
+ copy outside debian-bootc. VE applies the owner's trixie keyring fix
+ (proxmox-archive-keyring-trixie.gpg pinned sha256 136673be…) which fixes
+ the 404 job 125841182524.
+- Wiki of that lane: the earlier "kernel-pve lands in debian-bootc, patch
+ lists become native" entry is superseded by this one.
+
 ## 2026-11-03 — Bootloader of the arm64 images: install-time auto-detection (dual UEFI/U-Boot stack)
 
 - The bootloader is no longer baked per variant: every arm64 image (plain tag
