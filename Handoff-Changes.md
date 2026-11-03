@@ -57,7 +57,7 @@
  rebuilds the `image-builder` binary inside the upstream bootc-image-builder
  runtime from a pinned-by-digest base (sha256:4d8a0d...f05) with the Debian
  ISO path overlay in `workflows/bootc-debs-builder/bootc-image-builder-src`
- (`.patch` + `patches.lock.json`, hashed by the content hash). `iso-builder`
+ (`.patch` and the build-local hash lock, hashed by the content hash). `iso-builder`
  prefers the product `bib_<arch>` image and falls back to the upstream
  builder when the product ships none. `python3-mako` is added to the bib
  runtime for the lorax anaconda-tree stage, and the selinux setfiles
@@ -194,3 +194,17 @@
 - `153c13b` HEALTHCHECK citations repaired + pre-commit docs gate added;
  `b9379e0` packages.yml line citations refreshed after manifest
  changes (+11 lines).
+## 2026-11-03 — kernel-pve lands in debian-bootc, patch lists become native
+
+- DaemonCores-CI `4b428f8`: kernel_prepare consumes the native
+ PATCHES_JSON of the entry; patch_guard retains the sha256 build-local
+ (`${PATCH_GUARD_LOCK_DIR:-/tmp/patch-guard}`, owner decision: no patch
+ lock in git); deb_src_overlay/deb_source_build follow;
+ `require-patches: native` resolved by upstream-track.
+- debian-bootc `726c454`: the kernel-pve class from DaemonCores-VE
+ (PVE packaging + XanMod set, kconfig fragments) lands with the patch
+ list as native `patches:` entries; `kernel/patches.yml` and the four
+ `-src/patches.lock.json` are deleted from git (`726c454`).
+- debian-bootc `7469370`: arm64 image build — u-boot-tools had no
+ candidate after apt-list autowipe (run 41609057130); the RUN refreshes
+ the lists before the U-Boot install.

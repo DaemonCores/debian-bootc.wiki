@@ -136,7 +136,7 @@ The built-in (`=y`) options of the device overlays (`ARCH_BCM2835`, `MMC_BCM2835
 
 The 16 KB kernel sets `CONFIG_LOCALVERSION="-16k"`, so its release string and
 its `/usr/lib/modules/<kver>` never collide with the 4 KB kernel's. Every patch
-of `kernel/patches.yml` applies to both kernels (same source tree, same
+of the native `patches:` manifest data applies to both kernels (same source tree, same
 script).
 
 Package layout (the manifest expands one template into both sets):
