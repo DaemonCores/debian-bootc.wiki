@@ -72,7 +72,7 @@ Build-time suites: 11 labelled content checks across the `packages.yml` build sc
 - `fisherman`: no runtime test in `workflows/tests.yml` [src: file: workflows/bootc-debs-builder/packages.yml:1784].
 - arm64 image: only the boot-stack test is arm64-specific [src: file: workflows/tests.yml:239]; bootloader, btrfs, podman and sshd tests are amd64-only. The other networking tests run on all targets.
 - Raspberry Pi `.img` artifacts (`run_img_rpi`): no boot test in this repo [src: file: .github/workflows/pipeline.yml:44].
-- Linux kernel and module `.deb`s: build-time existence checks only (`test -s` on the output deb) [src: file: workflows/bootc-debs-builder/packages.yml:302]; runtime checks cover the modules tree, module signing and btrfs loading [src: file: workflows/tests.yml:253].
+- Linux kernel and module `.deb`s: build-time existence checks only (`test -s` on the output deb) [src: file: workflows/bootc-debs-builder/packages.yml:323]; runtime checks cover the modules tree, module signing and btrfs loading [src: file: workflows/tests.yml:253].
 <!-- kronn:section:end -->
 
 <!-- kronn:section name="smoke-checks" curated="ai" owner="audit" audit="2026-10-18" -->
