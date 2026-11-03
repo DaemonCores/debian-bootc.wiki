@@ -75,8 +75,9 @@ To add a board or chip:
 
 1. Create `.ci/build-deb/kernel-shared/modules/<chip>` with only the
  options specific to that chip (SoC platform, controllers, drivers). Options
- shared by all ARM devices belong in `kernel/modules/arm` (merged into the kernel), and options shared by
- every device in `kernel/config`.
+ shared by all ARM devices belong in the `# arm64 built-in` section of
+ `kernel/config` (folded there from the deleted `kernel/modules/arm` overlay,
+ =m options promoted =y), and options shared by every device in `kernel/config`.
 2. Add `<chip>` to the `variants` of `linux-modules-arm-device` in
  `workflows/bootc-debs-builder/packages.yml`, with a `deps` on
  `linux-image` (4 KB kernel) or, plus `env: {KERNEL_SUFFIX: "-16k"}`,
@@ -86,7 +87,7 @@ To add a board or chip:
  or to the 16 KB list in
  `DaemonCores-CI/.github/workflows/bootc-build.yml` (`arm_devices`).
 4. Check the symbols against the current kernel with
- `check_kconfig.py --tree <kernel source> kernel/config kernel/modules/arm kernel/modules/<chip>`.
+ `check_kconfig.py --tree <kernel source> kernel/config kernel/modules/<chip>`.
 5. A device patch is only added if mainline lacks the driver; it follows the
  module-or-kernel rule in [kernel-patches.md](kernel-patches).
 

@@ -98,7 +98,7 @@ from the arm64 defconfig.
 
 `kernel/modules/rpi5` enables `PCIE_BRCMSTB`, `MISC_RP1`, `PINCTRL_RP1`,
 `COMMON_CLK_RP1` and `MACB` (the Cadence GEM inside RP1); the former `BCMGENET`
-entry was wrong for the Pi 5. `kernel/modules/arm` has `ROCKCHIP_DW_HDMI_QP` and
+entry was wrong for the Pi 5. `kernel/config` (folding the former `kernel/modules/arm` overlay) has `ROCKCHIP_DW_HDMI_QP` and
 `DRM_PANTHOR`. All symbols were checked against the 7.2.11 Kconfig files with
 `check_kconfig.py`.
 
@@ -147,8 +147,9 @@ Package layout (the manifest expands one template into both sets):
 | `linux-modules-rpi3`, `linux-modules-rpi4` | `linux-modules-rpi5`, `linux-modules-rk3588` |
 
 A module only loads into the kernel it was built for, so each device package
-depends on the kernel it was built against. The architecture overlay
-(`kernel/modules/arm`) is merged into the kernel build itself, not into a
+depends on the kernel it was built against. The arch-generic options are
+folded into `kernel/config` (the `# arm64 built-in` section, former
+`kernel/modules/arm` overlay) and built into the kernel itself, not into a
 separate modules package. amd64 keeps its single kernel.
 
 Images: arm64 defaults to the 16 KB kernel. `Containerfile`
