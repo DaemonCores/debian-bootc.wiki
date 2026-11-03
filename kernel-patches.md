@@ -109,7 +109,7 @@ and that the Rocket driver works with the Mesa userspace on a real board.
 
 ## Inference-oriented kernel options (KT-19)
 
-Added to `workflows/bootc-debs-builder/kernel/config` without measurement
+Added to `.ci/build-deb/kernel-shared/config` without measurement
 (decision of the maintainer); only userspace and hardware compatibility was
 checked.
 

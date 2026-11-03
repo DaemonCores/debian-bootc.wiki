@@ -28,7 +28,7 @@ The project targets Debian 13 (Trixie). `DaemonCores-VE` consumes the published 
 | `workflows/bootc-debs-builder/` | Package manifest, build scripts, package metadata, and overlays. |
 | `workflows/env.yml` | Package-builder environment recipe. |
 | `workflows/tests.yml` | Tests executed against a booted image. |
-| `workflows/bootc-debs-builder/kernel/` | Kernel base config and per-device module overlays, inputs of the `linux-*` packages. |
+| `.ci/build-deb/kernel-shared/` | Kernel base config and per-device module overlays, inputs of the `linux-*` packages. |
 | `.github/workflows/pipeline.yml` | Product-specific triggers for the shared pipeline. |
 
 ## Package layer
@@ -199,7 +199,7 @@ Images are pushed and cosign-signed only after the QEMU boot tests pass; every t
 
 ## Code organization
 
-The repository is organized by build layer, not by feature. Root-level `Containerfile*` files define the image layer (the CI discovers every `Containerfile*` and derives the tag family from the filename) [src: file: docs/Handoff-Architecture.md:61]; `src/<phase>/` holds per-phase filesystem overlays; `workflows/bootc-debs-builder/` holds the package layer (manifest, patches, `preinstall/output/<pkg>/DEBIAN` metadata, `*postinstall` payload dirs); `workflows/env.yml` the build-env layer; `workflows/tests.yml` the validation layer; `kernel/` and `kernel/modules/` the kernel configuration inputs (`kernel/config` plus per-target fragments `arm`, `generic`, `rk3588`, `rpi3`–`rpi5`, `x86_64`); `src/buildisopreinstall/usr/libexec/debian-bootc/gen-recipe.py` is the only Python helper [src: file: workflows/bootc-debs-builder/kernel/config:1] [src: file: src/buildisopreinstall/usr/libexec/debian-bootc/gen-recipe.py:2]. See [repo-map](repo-map).
+The repository is organized by build layer, not by feature. Root-level `Containerfile*` files define the image layer (the CI discovers every `Containerfile*` and derives the tag family from the filename) [src: file: docs/Handoff-Architecture.md:61]; `src/<phase>/` holds per-phase filesystem overlays; `workflows/bootc-debs-builder/` holds the package layer (manifest, patches, `preinstall/output/<pkg>/DEBIAN` metadata, `*postinstall` payload dirs); `workflows/env.yml` the build-env layer; `workflows/tests.yml` the validation layer; `kernel/` and `kernel/modules/` the kernel configuration inputs (`kernel/config` plus per-target fragments `arm`, `generic`, `rk3588`, `rpi3`–`rpi5`, `x86_64`); `src/buildisopreinstall/usr/libexec/debian-bootc/gen-recipe.py` is the only Python helper [src: file: .ci/build-deb/kernel-shared/config:1] [src: file: src/buildisopreinstall/usr/libexec/debian-bootc/gen-recipe.py:2]. See [repo-map](repo-map).
 
 ## Data flow
 
@@ -216,7 +216,7 @@ Sequence diagrams:
 |------|---------------|--------|
 | Installer | Graphical cage + bootc-installer (GTK4) + fisherman ISO; Anaconda/Kickstart flow replaced [src: file: docs/Handoff-Architecture.md:100] | Done; the relative locale symlink kept for Anaconda compatibility is a leftover rationale |
 | Architectures | arm64 build/test support present in CI, manifests and tests (`arch` gating), ISO amd64-only, full matrix "still being validated" [src: file: docs/Handoff-Architecture.md:116] | Validated amd64 + arm64 tag matrix <!-- TODO: ask user --> whether arm64 ISO is planned |
-| Kernel variant | both images: `KERNEL_VARIANT=minimal` via the `Provides: linux-image-minimal-<arch>` of the custom `daemoncores-kernel-<kver>` (kernel.org tarball plus patches) built from `workflows/bootc-debs-builder/kernel/config` [src: commit: cd65120] [src: commit: cd65120] | One project kernel per arch for both images (see [minimal](minimal)) |
+| Kernel variant | both images: `KERNEL_VARIANT=minimal` via the `Provides: linux-image-minimal-<arch>` of the custom `daemoncores-kernel-<kver>` (kernel.org tarball plus patches) built from `.ci/build-deb/kernel-shared/config` [src: commit: cd65120] [src: commit: cd65120] | One project kernel per arch for both images (see [minimal](minimal)) |
 | Module signing | In `both` mode modules are always signed and shared by both variants; only the kernel package exists twice (`daemoncores-kernel-<kver>` and `-nosign`) for amd64 and arm64 16 KB; the 4 KB arm64 and U-Boot profiles have no signed variant [src: file: config.yml:4] | N/A — validated by the user in the KT-26..32 plan |
 | Raspberry Pi / Gallium disk images | `run_img_rpi` dispatch opt-in forwarded (default off); `run_img_gallium` intentionally not forwarded [src: file: .github/workflows/pipeline.yml:77] | N/A — Gallium not shipped by this repo |
 
