@@ -1,5 +1,23 @@
 # Handoff — Changes
 
+## 2026-11-03 — the shared kernel data renamed out of kernel-pve into kernel/
+
+- `7733e6f`: the DATA-only builder dir `kernel-pve/` carried a PVE-lane name
+  inside debian-bootc, where no PVE build lives — and the set is a COMMON
+  kernel set (two consumers), not a PVE set. Renamed into the existing kernel
+  data dir: `workflows/bootc-debs-builder/kernel/patches-shared.yml` (the
+  canonical XanMod list) + `kernel/kconfig-shared/` (base, x64vN flavours,
+  GPU). Path-only rename, no content change; grep `kernel-pve` over the repo
+  = 0 occurrences. Consumers repointed: packages.yml (debian linux-image
+  build applies `kernel/patches-shared.yml` and merges
+  `kernel/kconfig-shared/`, base + GPU fragments), patch-parity tests
+  (`tests/unit/test_kernel_parity.py`), DaemonCores-VE pin `830f1ce`
+  (fetch base pinned `7733e6f`, sha pins recomputed — GPU fragment shas
+  changed because only their header comments were renamed),
+  DaemonCores-CI `1c47cf4` (helper comments + contract tests).
+  All five pinned fetches proven by real curl + sha256 re-verification
+  after the push.
+
 ## 2026-11-03 — kernel-pve build un-duplicated from debian-bootc; patch parity across the two kernels
 
 - Owner order: the kernel-pve BUILD belongs to DaemonCores-VE (the image that
