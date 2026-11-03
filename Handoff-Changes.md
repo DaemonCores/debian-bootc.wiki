@@ -1,3 +1,38 @@
+# Handoff — Changes
+
+## 2026-11-03 — Bootloader of the arm64 images: install-time auto-detection (dual UEFI/U-Boot stack)
+
+- The bootloader is no longer baked per variant: every arm64 image (plain tag
+ and `-4k`) now ships BOTH boot stacks — the Fedora-signed GRUB
+ (`grub-efi-arm64-signed`, held), `bootupd`, and the U-Boot tooling
+ (`u-boot-tools`) — and the one actually installed on the disk is decided at
+ installation from the firmware the installer machine booted through:
+ UEFI → bootupd installs GRUB exactly like before; U-Boot boards → fisherman
+ passes `--bootloader none` so bootc skips the bootloader stage and the
+ board's U-Boot firmware serves `/boot` directly.
+- Implementation: the fisherman deb overlay gets a `bootloader: "auto"` value
+ (rules.go allows it, main.go resolves it — `efiFirmwarePresent()` keys on
+ `/sys/firmware/efi`); `gen-recipe.py` and the static `recipe.json` emit
+ `"bootloader": "auto"` for every image (amd64 included — UEFI resolves to
+ the previous grub2 path, so amd64 behaviour is bit-identical); the
+ Containerfile installs bootupd unconditionally and adds
+ `grub-efi-arm64-signed` (held) on arm64 whatever the boot profile.
+- Scope notes: no kernel variant switch at first boot (the kernel is immutable
+ in the OCI; page-size variants are untouched and still the -4k/page-size
+ split); packages.yml untouched (G6 frozen); the amd64/UEFI CI boot path is
+ unchanged (`install-fs.sh` runs plain bootc install — fisherman is not
+ exercised by the boot tests, its change is proven by the overlay guard and
+ the Go build in the deb builder).
+- Also in the same change: the boot test `arm64 boot stack present (GRUB or
+ U-Boot)` became `arm64 carries both boot stacks (GRUB + bootupd + U-Boot
+ tooling)` — both stacks must always be present; and the Handoff-Decisions
+ citation to the kernel `RUN` was rebased to its new line (Containerfile:243)
+ after the edits shifted the file. Known follow-ups, documented here by
+ constraint: the real-board U-Boot boot path (extlinux/boot.scr written to
+ `/boot`) is not covered by the CI and not proven on hardware yet; the wiki
+ rows describing the boot profile split (glossary `Boot profile`, `U-Boot`,
+ `BOOT_PKG`, arch) remain to be re-synced.
+
 ## 2026-11-03 — MOK enrolment verified end to end in the boot test
 
 - A new boot test, `MOK enrolment carries the image certificates`
