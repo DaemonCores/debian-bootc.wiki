@@ -255,3 +255,4 @@
 - debian-bootc `7469370`: arm64 image build — u-boot-tools had no
  candidate after apt-list autowipe (run 41609057130); the RUN refreshes
  the lists before the U-Boot install.
+- 2026-11-03 : THP arbitration (owner, 12:14 revised) — the embedded lane is `CONFIG_TRANSPARENT_HUGEPAGE_ALWAYS=y` (IA-opti profile primes, critical; madvise pinned off); the arbitration lives in the shared fragment the VE build consumes by pin. Boot-tested: the sysfs THP probe with a diag (`workflows/tests.yml`). Patch-parity unit tests pin the arbitrated set (`tests/unit/test_kernel_parity.py`).
