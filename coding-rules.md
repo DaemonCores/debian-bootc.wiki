@@ -62,7 +62,7 @@ Files: overlay scripts under `src/` and `workflows/bootc-debs-builder/*postinsta
 
 ### Common mistakes to avoid
 
-- Under `set -euo pipefail`, do not use `ls <glob>` in `$(…)` to find files that may be missing. A non-match makes bash exit silently. Use `find … -maxdepth 1 -name …`, which returns 0 [src: commit: e6d37cb] [src: file: workflows/bootc-debs-builder/packages.yml:302].
+- Under `set -euo pipefail`, do not use `ls <glob>` in `$(…)` to find files that may be missing. A non-match makes bash exit silently. Use `find … -maxdepth 1 -name …`, which returns 0 [src: commit: e6d37cb] [src: file: workflows/bootc-debs-builder/packages.yml:323].
 - Do not make `[ test ] && cmd` the last command of a loop body under `set -e`. A false test leaves status 1 and kills the script silently. Use an explicit `if … fi` [src: commit: 6eb3362] [src: file: workflows/bootc-debs-builder/packages.yml:451].
 - Do not embed Python heredocs in `packages.yml` build scripts. One failed silently and the build fell back to stale debs. Use pure shell (`printf`, plus a `grep -q` idempotency guard) [src: commit: 396dbc5].
 - Use `dpkg-deb -Zgzip`, not `-Zgz`. The buildenv `dpkg-deb` rejects `gz`, and the early exit reused a corrupt old deb [src: commit: 7046317].
@@ -84,7 +84,7 @@ Files: overlay scripts under `src/` and `workflows/bootc-debs-builder/*postinsta
 ### Common mistakes to avoid
 
 - When republishing a fixed deb, bump its version suffix (`+bootcN`). Reusing a filename can serve a corrupt CDN-cached deb [src: commit: d3498a5] [src: file: workflows/bootc-debs-builder/packages.yml:704].
-- Artifacts that downstream builds need (kernel `.config`, `Module.symvers`) must ship inside the `.deb`. A cache hit restores only the `.deb` from the APT repo [src: commit: 6c75748] [src: file: workflows/bootc-debs-builder/packages.yml:218].
+- Artifacts that downstream builds need (kernel `.config`, `Module.symvers`) must ship inside the `.deb`. A cache hit restores only the `.deb` from the APT repo [src: commit: 6c75748] [src: file: workflows/bootc-debs-builder/packages.yml:217].
 
 ## Python
 
