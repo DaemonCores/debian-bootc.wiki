@@ -1,3 +1,21 @@
+## 2026-11-03 — MOK enrolment verified end to end in the boot test
+
+- A new boot test, `MOK enrolment carries the image certificates`
+ (global test, runs on the signed reference category with Secure Boot
+ enforced), closes the enrolment loop inside the guest: every public
+ certificate the image ships — `usr/share/debian-bootc/sb_signing.crt`
+ plus anything in `usr/share/debian-bootc/mok.d` (`mok-stage`'s
+ enrolment set, private-key files never included) — must be found
+ byte-for-byte (DER) in the guest's `MokList*` UEFI variables, where the
+ boot-test harness enrols the same set in the VM varstore before boot.
+ The test needs only python3 (already a suite dependency) and reports
+ which variable carries which certificate; its diag dumps the variables
+ and the certificate subjects. Signing keys and certificates stay
+ generated in CI (`ensure-secrets.sh`), no manual secret. Proven in
+ Full Pipeline 41592724246: `PASS MOK enrolment carries the image
+ certificates` on both architectures, skipped on the non-SB boot
+ categories as designed.
+
 ## 2026-11-02 — Debian-capable bootc-image-builder image (Containerfile.bib)
 
 - A `bib_<arch>` image is now built with the other images: `Containerfile.bib`
