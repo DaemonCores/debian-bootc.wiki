@@ -11,19 +11,19 @@
 | `FIRMWARE_PKGS` | empty | Additional firmware packages. |
 | `KERNEL_CMDLINE_SERIAL` | empty | Extra serial-console kernel arguments. |
 | `KERNEL_VARIANT` | `minimal` | Kernel flavour name: selects `linux-image-<variant>-<arch>`. |
-| `PRODUCT_NAME` | empty | `Containerfile.base` only: display name consumed by the boot finalization tooling. |
+| `PRODUCT_NAME` | empty | `Containerfile` only: display name written to `/usr/lib/bootc/product-name` and consumed by the boot finalization tooling; the base stays neutral and falls back to the os-release name when empty. |
 
 The expected kernel and module packages must already exist in the project's APT repository.
 
 ## Local builds
 
-The image is built on `Containerfile.base` (SSL prerequisites and the trusted bootc APT repository, which carries `BOOTC_APT_URL`, `BOOTC_GPG_SHA256` and `PRODUCT_NAME`). Build it first with the same `ARCH`, tagged `localhost/debian-bootc-base`, the default of the `BASE_IMAGE` build argument (`make build-base` does it). The CI builds it once per job and never pushes it.
+The image is built on `Containerfile.base` (SSL prerequisites, the trusted bootc APT repository carrying `BOOTC_APT_URL`/`BOOTC_GPG_SHA256`, and the shared bootc socle: bootc, ostree, composefs, skopeo, podman and its rootless stack, the bootc install tools, the dracut stack and the login/console/systemd PAM stack — no kernel, no firmware, no GRUB, no product name). Build it first with the same `ARCH`, tagged `localhost/debian-bootc-base:latest`, the default of the `BASE_IMAGE` build argument (`make build-base` does it). The CI builds it once per job and never pushes it.
 
 ```bash
 podman build --format docker \
  --build-arg ARCH=amd64 \
  -f Containerfile.base \
- -t localhost/debian-bootc-base .
+ -t localhost/debian-bootc-base:latest .
 ```
 
 amd64 example:

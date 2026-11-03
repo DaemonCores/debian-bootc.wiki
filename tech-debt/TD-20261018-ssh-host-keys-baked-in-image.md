@@ -37,7 +37,7 @@ If the keys are baked in, anyone can pull the private host key from the public i
 
 ## Resolution
 Fixed. The state in the repo today:
-- `rm -f /etc/ssh/ssh_host_*` runs in the `RUN` that follows `COPY ./src/basepostinstall /`, so no key from the image layer survives [src: file: Containerfile:173-175].
+- `rm -f /etc/ssh/ssh_host_*` runs in the `RUN` that follows `COPY ./src/basepostinstall /`, so no key from the image layer survives [src: file: Containerfile:170-172].
 - Keys are generated on the deployed machine by the distribution's own `sshd-keygen.service`, adapted to ostree by a drop-in: `After=ostree-remount.service`, `ConditionFirstBoot=` and `ConditionPathIsReadWrite=` cleared, and `ExecStartPre=mkdir -p /etc/ssh` [src: file: src/basepostinstall/etc/systemd/system/sshd-keygen.service.d/ostree.conf:1-26]. `ssh-keygen -A` never overwrites existing keys, so later boots do not rotate them.
 - The dedicated `ssh-host-keygen.service` that commit 1ca6240 introduced no longer exists: commit 12e423e removed it, together with its `systemctl enable` calls, because it duplicated `sshd-keygen.service`. `src/debianpostinstall/etc/systemd/system/` now only holds the `systemd-logind.service.d/headless.conf` drop-in.
 - Runtime test `SSH host keys regenerated at first boot` (`test -f /etc/ssh/ssh_host_ed25519_key`) runs on the booted image [src: file: workflows/tests.yml:430-431]. It proves the keys exist after boot; it does not compare them with the image layer, which the `rm -f` above guarantees by construction.

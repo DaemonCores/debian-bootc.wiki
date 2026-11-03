@@ -26,7 +26,7 @@ Files: `Containerfile`, `Containerfile.base`, `Containerfile.nvidia`, `Container
 ### Conventions
 
 - Set the `RUN` shell to strict bash with `SHELL ["/bin/bash", "-euo", "pipefail", "-c"]` [src: file: Containerfile:9].
-- Split the file into numbered phases, each with a `# ----` banner and a `# Phase N: …` title [src: file: Containerfile.base:25] [src: file: Containerfile.base:40] [src: file: Containerfile:23].
+- Split the file into numbered phases, each with a `# ----` banner and a `# Phase N: …` title [src: file: Containerfile.base:25] [src: file: Containerfile.base:57] [src: file: Containerfile:23].
 - Put the `&&` / `\` chain at the start of each continuation line, and indent package lists one package per line [src: file: Containerfile.base:53] [src: file: Containerfile:70] [src: file: Containerfile.iso:68].
 - Install prerequisite and module packages with `apt install -y --no-install-recommends` [src: file: Containerfile.base:54] [src: file: Containerfile.base:27] [src: file: Containerfile.iso:69].
 - Declare each `ARG` right before the first instruction that uses it (an `ARG` invalidates the cache of every later layer, so the signed and `-nosign` images only diverge at `KERNEL_SUFFIX`).

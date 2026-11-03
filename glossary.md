@@ -27,10 +27,10 @@ Terms used across `debian-bootc` code, CI and docs. One line per term; follow th
 | `linux-image-minimal-<arch>` | Virtual package name provided by the project's custom kernel deb `daemoncores-kernel-<kver>` [src: file: workflows/bootc-debs-builder/packages.yml:228]. |
 | Kernel module packages | `linux-modules-arm-device` (one package per device: `linux-modules-rpi3`, `-rpi4`, `-rpi5`, `-rk3588`), built from the `kernel/modules/<device>` overlays on top of the kernel's own `.config`; the `kernel/modules/arm` and `x86_64` overlays are merged into the kernel build `linux-image` [src: file: workflows/bootc-debs-builder/packages.yml:346] [src: file: workflows/bootc-debs-builder/kernel/modules/rk3588:5]. |
 | `BOOT_PKG` | Build arg for the boot package: `grub-efi-amd64-signed` on amd64, `grub-efi-arm64-signed` on arm64 generic, `u-boot-tools` on arm64 embedded [src: file: Containerfile:58]. |
-| `PRODUCT_NAME` | Build arg written to `/usr/lib/bootc/product-name`, consumed by boot finalization tooling [src: file: Containerfile.base:56]. |
+| `PRODUCT_NAME` | Build arg of the product layer, written to `/usr/lib/bootc/product-name`, consumed by boot finalization tooling; the base is neutral and falls back to the os-release name [src: file: Containerfile:8]. |
 | `BOOTC_GPG_SHA256` | SHA-256 of the APT signing key, derived by the CI from `APT_GPG_KEY` and checked during the build [src: file: Containerfile:54] [src: file: Containerfile.base:33]. |
 | Package manifest | `workflows/bootc-debs-builder/packages.yml`: one entry per `.deb` with `name`, `upstream`, `deps`, `sources`, `deb-glob`, `env`, `secret-env`, `build` [src: file: workflows/bootc-debs-builder/packages.yml:2]. |
-| Repack | Package built from an existing Debian package (`upstream` field) plus a bootc overlay, e.g. ifupdown2, systemd-timesyncd [src: file: workflows/bootc-debs-builder/packages.yml:5] [src: file: workflows/bootc-debs-builder/packages.yml:1700]. |
+| Repack | Package built from an existing Debian package (`upstream` field) plus a bootc overlay, e.g. ifupdown2, systemd-timesyncd [src: file: workflows/bootc-debs-builder/packages.yml:5] [src: file: workflows/bootc-debs-builder/packages.yml:1179]. |
 | Wave | Group of packages with no pending `deps`, built in parallel; `deps` create later waves [src: file: workflows/bootc-debs-builder/packages.yml:3] [src: file: workflows/bootc-debs-builder/packages.yml:6]. |
 | Content cache | Per-deb reuse: declared `sources` and `env` are hashed; unchanged packages are restored instead of rebuilt [src: file: workflows/bootc-debs-builder/packages.yml:7] [src: file: workflows/bootc-debs-builder/packages.yml:10]. See [justifications § Content-addressed package reuse](Handoff-Decisions#content-addressed-package-reuse). |
 | Buildenv | Toolchain image `ghcr.io/<owner>/<repo>-buildenv` assembled with buildah from `workflows/env.yml`; package builds run inside it [src: file: workflows/env.yml:5]. |
@@ -74,13 +74,13 @@ Terms used across `debian-bootc` code, CI and docs. One line per term; follow th
 |------|------------|
 | DaemonCores-CI | Shared repo holding the reusable `full-pipeline.yml@main` job graph [src: file: .github/workflows/pipeline.yml:71]. |
 | DaemonCores-VE | Downstream project consuming the published `latest` image as its base [src: file: docs/Handoff-Architecture.md:19]; the reason the full image uses ifupdown2 [src: file: docs/Handoff-Decisions.md:99]. It is the maintainer's renamed fork of Proxmox VE: "Proxmox VE", "Proxmox bootc", "Proxmox-Atomic" and "DaemonCores VE" in code, comments or docs all mean this one project [src: user:maintainer:2026-10-18: disc-dc54c008] [src: file: workflows/bootc-debs-builder/bootcpostinstall/etc/kernel/postinst.d/zz-bootc-finalize:6]. |
-| GHCR | GitHub Container Registry; publishes images and the buildenv [src: file: README.md:80] [src: file: workflows/env.yml:5]. |
-| GitHub Pages APT repo | Signed APT repository served from `https://daemoncores.github.io/debian-bootc` [src: file: Containerfile.base:32] [src: file: README.md:85]. |
+| GHCR | GitHub Container Registry; publishes images and the buildenv [src: file: README.md:87] [src: file: workflows/env.yml:5]. |
+| GitHub Pages APT repo | Signed APT repository served from `https://daemoncores.github.io/debian-bootc` [src: file: Containerfile.base:32] [src: file: README.md:89]. |
 | GitHub wiki | IS the documentation: `docs/` is a direct symlink to this wiki; pages update in the same commit as the change. |
 | cosign / Sigstore | Image signing with a per-repository key kept in repository secrets, keyless OIDC only as a fallback [src: file: docs/Handoff-Decisions.md:121]. |
 | bootc-image-builder | Tool converting the installer image to an ISO via dracut live squashfs [src: file: Containerfile.iso:5]. |
 | cage | Single-app Wayland compositor hosting the installer [src: file: Containerfile.iso:8]. |
-| shim / Secure Boot | Signed EFI chain staged by `bootc-finalize`; GRUB EFI package signed with `SB_SIGNING_KEY`/`SB_SIGNING_CERT` [src: file: workflows/bootc-debs-builder/bootcpostinstall/usr/local/bin/bootc-finalize:5] [src: file: README.md:82]. |
+| shim / Secure Boot | Signed EFI chain staged by `bootc-finalize`; GRUB EFI package signed with `SB_SIGNING_KEY`/`SB_SIGNING_CERT` [src: file: workflows/bootc-debs-builder/bootcpostinstall/usr/local/bin/bootc-finalize:5] [src: file: README.md:90]. |
 | U-Boot | arm64 bootloader tooling (`u-boot-tools`) used instead of GRUB by the `embedded` boot profile [src: file: Containerfile:56]. |
 | Boot profile | `generic` (UEFI, Fedora GRUB: amd64, arm64 PCs, servers, VMs) or `embedded` (arm64 boards loading U-Boot); declared by `LABEL org.daemoncores.boot-profile`, generic when absent [src: file: Containerfile:53]. |
 | Dependabot | Automated update PRs for actions [src: file: .github/dependabot.yml:1]. |
@@ -91,11 +91,11 @@ Terms used across `debian-bootc` code, CI and docs. One line per term; follow th
 |--------|-----------|
 | BLS | Boot Loader Specification [src: file: workflows/bootc-debs-builder/preinstall/output/grub-efi-amd64-signed/DEBIAN/control:12] |
 | OCI | Open Container Initiative (image format) [src: file: workflows/bootc-debs-builder/preinstall/output/bootc/DEBIAN/control:12] |
-| SB | Secure Boot (`SB_SIGNING_KEY`, `SB_SIGNING_CERT`) [src: file: README.md:82] |
-| PAT | Personal Access Token (`PAT_PKG`, GHCR pull/publish) [src: file: README.md:80] |
+| SB | Secure Boot (`SB_SIGNING_KEY`, `SB_SIGNING_CERT`) [src: file: README.md:90] |
+| PAT | Personal Access Token (`PAT_PKG`, GHCR pull/publish) [src: file: README.md:87] |
 | OIDC | OpenID Connect — GitHub Actions identity, used by cosign only for the keyless fallback [src: file: docs/Handoff-Decisions.md:125] |
 | SBC | Single-board computer (arm64 targets) [src: file: Containerfile:242] |
 | DTB | Device Tree Blob, board-specific on arm64 [src: file: docs/building.md:65] |
-| GHCR | GitHub Container Registry [src: file: README.md:80] |
+| GHCR | GitHub Container Registry [src: file: README.md:87] |
 | ISO | Installer image file produced by `Containerfile.iso` [src: file: Containerfile.iso:5] |
 | TUI | Text user interface (first-boot wizard) [src: file: workflows/bootc-debs-builder/firstbootpostinstall/usr/local/bin/firstboot-user-setup:3] |

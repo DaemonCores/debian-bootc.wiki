@@ -102,7 +102,7 @@ If T0–T2 are insufficient, state which additional file you need and why. Never
 | Network access | Build fetches the signing key and packages from `https://daemoncores.github.io/debian-bootc` [src: file: Containerfile.base:32] |
 | Image build args | `ARCH`, `BOOT_PKG`, `FIRMWARE_PKGS`, `KERNEL_VARIANT` [src: file: Containerfile:58] — see [building](building) |
 | Package builds | Run in CI inside the `ghcr.io/<owner>/<repo>-buildenv` image defined by `workflows/env.yml` [src: file: workflows/env.yml:5] |
-| CI secrets | `PAT_SECRETS` (required for generation), optional `PAT_PKG`; `APT_GPG_KEY`, `SB_SIGNING_KEY`, `SB_SIGNING_CERT` and the cosign and module keys are generated [src: file: README.md:80] |
+| CI secrets | `PAT_SECRETS` (required for generation), optional `PAT_PKG`; `APT_GPG_KEY`, `SB_SIGNING_KEY`, `SB_SIGNING_CERT` and the cosign and module keys are generated [src: file: README.md:87] |
 
 ---
 
