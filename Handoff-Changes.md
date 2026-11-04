@@ -1,3 +1,21 @@
+## 2026-11-04 — recipe.json: static template only, catalog generated (P-196b)
+
+- The tracked `src/buildisopreinstall/etc/bootc-installer/recipe.json` kept a
+  hardcoded image catalog (top-level `imgref` + one entry per arch) beside
+  `gen-recipe.py`, which generates exactly that data from the Containerfiles
+  in both consumers (the `Containerfile.iso` RUN and the bootc-installer deb
+  build). The hardcoded block is REMOVED: the tracked file is the static
+  template (branding, tour, steps, `live_image_selection`) and ships an empty
+  `images` list until a consumer generates the catalog from the Containerfiles
+  it is programmed to build — the ISO build path (`Containerfile.iso`) was
+  already the writer; no consumer change needed.
+- Gate: `test_gen_recipe.py::test_tracked_recipe_is_a_static_template_only`
+  (empty catalog, no `imgref` key, static fields present) pins the rule.
+- Kernel-parity test re-pin (pre-existing red from the engine's bore dormancy,
+  CI `8abd067`): `CONFIG_SCHED_BORE` is expected ABSENT from the shared
+  x86-common fragment (dormant, proven); the canonical shape pins the renamed
+  `0001-bore-cachy.patch` and the dormant `bore` entry, 22 names total.
+
 ## 2026-11-04 — the first-boot wizard is replaced by bootc-installer install steps
 
 - Owner order L12: the tty1 TUI wizard (`firstboot-user-setup`) no longer
