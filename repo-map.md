@@ -47,7 +47,7 @@ debian-bootc builds Debian 13 (Trixie) bootc/OSTree OS images from root-level Co
 └── docs/ # agent/human docs, routed from docs/AGENTS.md (see docs/Home.md)
 ```
 
-Sources: [src: file: Containerfile.base:52] [src: file: Containerfile:65] [src: file: Containerfile:106] [src: file: Containerfile.base:25] [src: file: Containerfile.iso:56] [src: file: workflows/bootc-debs-builder/packages.yml:3] [src: file: .ci/build-deb/kernel-shared/config:3] [src: file: .ci/build-deb/kernel-shared/modules/rpi5:3] [src: file: config.yml:2] .
+Sources: [src: file: Containerfile.base:52] [src: file: Containerfile:65] [src: file: Containerfile:106] [src: file: Containerfile.base:25] [src: file: Containerfile.iso:56] [src: file: workflows/bootc-debs-builder/packages.yml:3] [src: file: .ci/build-deb/kernel-shared/config:3] [src: file: .ci/scripts/image-ci/build-arch.sh:378] [src: file: config.yml:2] .
 
 Local, untracked tool state (not part of the project): `lancedb/` (empty index directories) and `.kronn/` (ignored via the user's global gitignore).
 
