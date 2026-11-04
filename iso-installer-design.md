@@ -48,7 +48,7 @@ So the apt equivalent of "how dnf works in ublue" is a Containerfile `FROM <base
 
 The current flag name is `--installer-payload-ref`, help string "bootc installer payload ref"; the upstream CLI source mentions a former `--bootc-installer-payload-ref` alias that is no longer implemented [src: url: https://raw.githubusercontent.com/osbuild/image-builder/main/cmd/image-builder/bib_cmd.go]. The upstream docs page still uses the pre-rename name [src: url: https://osbuild.org/docs/developer-guide/projects/image-builder/advanced/bootc/isos/], so the binary's `--help` stays the reference — a rename that drifts past `:latest` fails the CI ISO job visibly.
 
-## Re-probe of Question 1 (owner order, 2026-11-03) — same verdict, code-level
+## Re-probe of Question 1 (owner order, 2026-11-03) — closed by reject, code-level
 
 The owner decision closing on the NVIDIA user-space at install ("no
 pre-baked user-space, no separate image") reopened the `apt2ostree`
