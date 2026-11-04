@@ -387,7 +387,7 @@ method; the proprietary binaries are pulled from NVIDIA's repo at build
 time, never hosted by us) and the gpu-*-nvidia module set deb from the
 DaemonCores APT repo (which pulls its sibling open set and the
 linux-modules-nvidia base). The same-release and single-kernel guards
-of Containerfile.nvidia are enforced verbatim.
+are enforced verbatim in the generated containerfile.
 
 Args:
     set_name: A ``SETS`` entry ending with ``-nvidia``.

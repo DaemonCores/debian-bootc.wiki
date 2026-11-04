@@ -22,7 +22,7 @@ The project targets Debian 13 (Trixie). `DaemonCores-VE` consumes the published 
 
 | Path | Responsibility |
 | --- | --- |
-| `Containerfile` | General-purpose image (`Containerfile.nvidia` derives from it, see [nvidia-image](nvidia-image)). |
+| `Containerfile` | General-purpose image (the NVIDIA stack is the install-time derived lane, see [nvidia-image](nvidia-image)). |
 | `Containerfile.minimal` | Reduced multi-architecture image definition. |
 | `src/` | Files copied into the image before and after package installation. |
 | `workflows/bootc-debs-builder/` | Package manifest, build scripts, package metadata, and overlays. |

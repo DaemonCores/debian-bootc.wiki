@@ -2,7 +2,7 @@
 
 ## Stack overview
 
-debian-bootc builds Debian 13 (Trixie) bootc/OSTree OS images from root-level Containerfiles with Podman: `Containerfile` (the image) starts `FROM` the shared `Containerfile.base`, itself `FROM debian:trixie` [src: file: Containerfile.base:10], `Containerfile.nvidia` (amd64 only) derives `FROM` the full image to add the NVIDIA proprietary stack [src: file: Containerfile.nvidia:17], and `Containerfile.iso` builds an installer ISO on top of the published `debian-bootc` image [src: file: Containerfile.iso:28]. The images install custom `.deb` packages (bootc, ostree, libcomposefs, bootupd, signed GRUB, kernel image and module packages, ifupdown2/systemd-timesyncd repacks, first-boot setup) declared in `workflows/bootc-debs-builder/packages.yml` [src: file: workflows/bootc-debs-builder/packages.yml:1] and built inside a build-environment image described by `workflows/env.yml` [src: file: workflows/env.yml:1]. CI is a thin caller (`.github/workflows/pipeline.yml`) of the shared `DaemonCores/DaemonCores-CI` `full-pipeline.yml`, which owns the job graph (plan, env, debs, image, iso) [src: file: .github/workflows/pipeline.yml:3] [src: file: .github/workflows/pipeline.yml:71]; each built image is installed to a virtual disk, booted under QEMU/KVM and tested over SSH from `workflows/tests.yml` before it is pushed [src: file: workflows/tests.yml:2]. There is no application code; the repository is Containerfiles, YAML manifests, shell overlays, kernel config fragments and one Python helper (`src/buildisopreinstall/usr/libexec/debian-bootc/gen-recipe.py`) [src: file: src/buildisopreinstall/usr/libexec/debian-bootc/gen-recipe.py:1].
+debian-bootc builds Debian 13 (Trixie) bootc/OSTree OS images from root-level Containerfiles with Podman: `Containerfile` (the image) starts `FROM` the shared `Containerfile.base`, itself `FROM debian:trixie` [src: file: Containerfile.base:10], and `Containerfile.iso` builds an installer ISO on top of the published `debian-bootc` image [src: file: Containerfile.iso:28]. The images install custom `.deb` packages (bootc, ostree, libcomposefs, bootupd, signed GRUB, kernel image and module packages, ifupdown2/systemd-timesyncd repacks, first-boot setup) declared in `workflows/bootc-debs-builder/packages.yml` [src: file: workflows/bootc-debs-builder/packages.yml:1] and built inside a build-environment image described by `workflows/env.yml` [src: file: workflows/env.yml:1]. CI is a thin caller (`.github/workflows/pipeline.yml`) of the shared `DaemonCores/DaemonCores-CI` `full-pipeline.yml`, which owns the job graph (plan, env, debs, image, iso) [src: file: .github/workflows/pipeline.yml:3] [src: file: .github/workflows/pipeline.yml:71]; each built image is installed to a virtual disk, booted under QEMU/KVM and tested over SSH from `workflows/tests.yml` before it is pushed [src: file: workflows/tests.yml:2]. There is no application code; the repository is Containerfiles, YAML manifests, shell overlays, kernel config fragments and one Python helper (`src/buildisopreinstall/usr/libexec/debian-bootc/gen-recipe.py`) [src: file: src/buildisopreinstall/usr/libexec/debian-bootc/gen-recipe.py:1].
 
 ## Key folders
 
@@ -10,7 +10,6 @@ debian-bootc builds Debian 13 (Trixie) bootc/OSTree OS images from root-level Co
 .
 ├── Containerfile.base # shared base: debian:trixie + signed APT repo of the custom packages
 ├── Containerfile # image (FROM the base → bootc stack, kernel, SSH, Podman, ifupdown2)
-├── Containerfile.nvidia # amd64 image derived from the full image: NVIDIA proprietary stack + modules
 ├── Containerfile.iso # installer ISO, FROM ghcr.io/daemoncores/debian-bootc:latest_${ARCH}
 ├── Makefile # single entry point: lint, test, docs, build, e2e
 ├── tests/ # pytest suites: unit/ and integration/
@@ -56,7 +55,6 @@ Local, untracked tool state (not part of the project): `lancedb/` (empty index d
 | File | Role |
 | --- | --- |
 | `Containerfile` | Image build: base, APT repo + GPG digest check, package install, OSTree layout [src: file: Containerfile.base:10] |
-| `Containerfile.nvidia` | Separate amd64 image: `FROM ${BASE_IMAGE}` (the full image), NVIDIA user-space and `linux-modules-nvidia`; its recipe entry requires the license acceptance [src: file: Containerfile.nvidia:17] |
 | `Containerfile.iso` | Installer ISO image; runs `gen-recipe.py` [src: file: Containerfile.iso:61] |
 | `workflows/bootc-debs-builder/packages.yml` | Every custom `.deb`: deps, hashed sources/env, verbatim build script [src: file: workflows/bootc-debs-builder/packages.yml:1] |
 | `workflows/tests.yml` | Runtime tests run over SSH on the QEMU-booted image; every test needs a `diag` [src: file: workflows/tests.yml:9] |

@@ -1,5 +1,31 @@
 # Handoff — Changes
 
+## 2026-11-04 — the hosted NVIDIA image (Containerfile.nvidia) is retired
+
+- Owner order (03/11, lane decision + P-757): the derived-image lane at
+  install is the source of truth for the NVIDIA proprietary stack, so the
+  hosted `Containerfile.nvidia` image and its build paths are REMOVED.
+- Deleted: `Containerfile.nvidia`. The CI image workflow discovers the root
+  Containerfiles generically, so no wiring lived in DaemonCores-CI; the
+  `CONTAINERFILES` hadolint list (Makefile), the recipe entry of the
+  generated `recipe.json` template (the hosted `nvidia_amd64` imgref + its
+  `eula` field) and the stale comments (Containerfile, Containerfile.base,
+  packages.yml) went with it.
+- The lane replaces it: the GPU step records the base payload ref, runs
+  `derive gpu-<usage>-nvidia` (gpu-set-stage.py — signed NVIDIA repo + the
+  `linux-modules-nvidia` module deb at the release of the user-space, EULA
+  label carried by the generated containerfile) and deploys `<base>-nvidia`.
+  Kept on purpose: `nvidia-eula-stage`, the `linux-modules-nvidia` debs (base
+  of the `gpu-*-nvidia` sets) and the GPU kconfig — all still required by the
+  derived lane.
+- Tests repointed: `test_nvidia_stack_is_not_a_hosted_image` now asserts the
+  absence tripwire (no `Containerfile.nvidia` in the tree) and pins the
+  payload of gpu-set-stage.py; the gen-recipe label/arch tests use a neutral
+  `Containerfile.vendor` fixture.
+- Wiki pages updated: [nvidia-image](nvidia-image) rewritten to the derived
+  lane, repo-map, Handoff-File-Map, Handoff-Architecture, coding-rules,
+  testing-quality, README/SUPPORT.
+
 ## 2026-11-03 — the shared kernel data renamed out of kernel-pve into kernel/
 
 - `7733e6f`: the DATA-only builder dir `kernel-pve/` carried a PVE-lane name

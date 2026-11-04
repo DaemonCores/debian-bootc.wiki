@@ -14,7 +14,7 @@
 
 ## Containerfile (Podman / Dockerfile syntax)
 
-Files: `Containerfile`, `Containerfile.base`, `Containerfile.nvidia`, `Containerfile.iso`.
+Files: `Containerfile`, `Containerfile.base`, `Containerfile.iso`.
 
 ### Tools
 

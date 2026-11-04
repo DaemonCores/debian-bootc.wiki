@@ -1,7 +1,8 @@
 # Handoff — file map
 
 - `Containerfile` (9.3K), `Containerfile.base`, `Containerfile.iso`,
- `Containerfile.minimal`, `Containerfile.nvidia` — the image recipes (base, iso, minimal, nvidia).
+ `Containerfile.bib` — the image recipes (base, iso, bib). NOTE: no
+ `Containerfile.nvidia` (retired 2026-11-03, see [nvidia-image](nvidia-image)).
 - `packages.yml` (`config.yml` + variants expansion) — the house deb
  manifest: one overlay-tree class for ifupdown2 +
  systemd-timesyncd, per-variant env entries, `+bootcN` suffix.
