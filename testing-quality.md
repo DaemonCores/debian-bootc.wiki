@@ -32,7 +32,7 @@ How debian-bootc is validated: build-time checks run inside each `.deb` build sc
 | Rust unit test (bootupd) | `cargo test` inside the package build [src: file: workflows/bootc-debs-builder/packages.yml:1628] | `/build/bootupd/Cargo.toml` (upstream source, not in repo) | Rust via a checksum-verified rustup-init, minimal profile, default toolchain not pinned [src: file: workflows/env.yml:130] |
 | Build-time content checks | Bash, `set -euo pipefail` [src: file: workflows/bootc-debs-builder/packages.yml:21] | `workflows/bootc-debs-builder/packages.yml` | `-buildenv` image built from `workflows/env.yml` [src: file: workflows/env.yml:5] |
 
-Test-entry fields: `name`, `run` (pass on exit 0), `expect` (optional output match), `diag` (required), `arch` (`amd64`/`arm64`), `category` (block list of category names). The manifest's top-level `tests:` list runs before the rollback reboot and `reboot_tests:` runs after it [src: file: workflows/tests.yml:491]. The manifest's `categories` (one per tag suffix and arch: `signed`, `unsigned-kernel`, `uboot`) each give the VM's `secure_boot` mode; tests without `category` are global and run only on the `reference` one. A gated test that does not match the current target reports SKIP, not FAIL [src: file: workflows/tests.yml:5-60].
+Test-entry fields: `name`, `run` (pass on exit 0), `expect` (optional output match), `diag` (required), `arch` (`amd64`/`arm64`), `category` (block list of category names). The manifest's top-level `tests:` list runs before the rollback reboot and `reboot_tests:` runs after it [src: file: workflows/tests.yml:494]. The manifest's `categories` (one per tag suffix and arch: `signed`, `unsigned-kernel`, `uboot`) each give the VM's `secure_boot` mode; tests without `category` are global and run only on the `reference` one. A gated test that does not match the current target reports SKIP, not FAIL [src: file: workflows/tests.yml:5-60].
 <!-- kronn:section:end -->
 
 <!-- kronn:section name="test-suites" curated="ai" owner="audit" audit="2026-10-18" -->
@@ -51,7 +51,7 @@ All runtime suites are section groups in `workflows/tests.yml` (50 tests, each w
 | networking / repacked packages (includes the SSH host-key check) [src: file: workflows/tests.yml:403] | 7 | sshd: `arch: amd64`; the rest: all targets |
 | first-boot tooling [src: file: workflows/tests.yml:451] | 2 | all targets |
 | rollback preparation, pre-reboot [src: file: workflows/tests.yml:462] | 3 | all targets |
-| post-rollback verification, after reboot [src: file: workflows/tests.yml:491] | 4 | all targets |
+| post-rollback verification, after reboot [src: file: workflows/tests.yml:494] | 4 | all targets |
 
 Build-time suites: 11 labelled content checks across the `packages.yml` build scripts, plus one `cargo test` (bootupd `query_files_dpkg`, at least 1 passing test) [src: file: workflows/bootc-debs-builder/packages.yml:1628].
 <!-- kronn:section:end -->

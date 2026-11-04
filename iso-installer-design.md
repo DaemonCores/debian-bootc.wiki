@@ -70,6 +70,46 @@ modules are MIT and delivered by the module-set mechanism.
 
 Decision recorded in [Handoff-Decisions](Handoff-Decisions) .
 
+## Re-probe re-opened by owner (2026-11-04) — apt2ostree as the NVIDIA derive engine
+
+The owner arbitration of 2026-11-04 re-opens the apt2ostree question: it is
+the dependency of the NVIDIA install flow (the proprietary user-space pulled
+at install), the "closed by reject" rows are invalid. What the upstream code
+now supports, read at `d5c3108`:
+
+- `apt2ostree/apt.py:414` `build_image(..., unpack_only=True)` composes an
+  ostree ref from ANY lockfile without the bootstrapping stage, and
+  `apt2ostree/ostree.py:15-27` (`ostree_combine`) layers multiple refs with
+  `ostree commit --tree=ref=A --tree=ref=B`; `apt2ostree/ostree.py:31-45`
+  (`file_into_ostree`) adds a directory on top of a ref.
+- The only image stage still has no established-deployment input, but the
+  base deployment ref can be pulled into the build repo (plain
+  `ostree pull-local`) and included in the combine: the derived deployment =
+  base tree + NVIDIA user-space debs layer, dpkg metadata merged by the tool's
+  rules (`apt.py:171-269`).
+
+Proven by the local chain (no GPU, no network NVIDIA): dummy base ref
+`os/base` + xz debs (sha256-pinned lockfile) through the upstream ninja rules
+produced `install/nvidia/gpu-gaming-nvidia/derived` in the base repo carrying
+both trees and the NVIDIA-only dpkg `info/*` merge.
+
+Documented gaps of the compose model (exact):
+- `README.md:254-256`: one repository per lockfile — the NVIDIA debs are
+  their own lockfile pass, layered on the base ref by the combine.
+- The `dpkg/status` file conflict yields to the base tree (the combine puts
+  the NVIDIA layer first); the NVIDIA debs are registered to dpkg by the
+  `install` lane (`dpkg --root=<target> -i`), not by the compose.
+- The upstream stage-2 configure (`dpkg --configure -a` via sudo bwrap,
+  `apt.py:275-319`) is not run; ldconfig triggers and maintainer scripts of
+  the NVIDIA debs stay unconfigured in the composed tree.
+
+Wired in `gpu-set-stage.py` (`DC_GPU_DERIVE_ENGINE=apt2ostree`): the base
+reference form is `ostree:<repo>#<ref>`; the tool is fetched at live-build by
+the `Containerfile.iso` `apt2ostree-fetch` step (pin `d5c31086...`, upstream
+`stb-tester/apt2ostree`, never hosted by us — no licence redistribution).
+
+Decision recorded in [Handoff-Decisions](Handoff-Decisions) .
+
 ## Resolution here
 
 - `apt2ostree` is dropped: it was never an "install with apt onto an image" tool, so the premise is unachievable and no integration of it can exist.
