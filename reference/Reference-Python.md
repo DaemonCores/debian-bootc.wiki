@@ -222,9 +222,9 @@ Returns:
 Entry point: dispatch the command line.
 ```
 
-## `src/buildisopreinstall/usr/libexec/debian-bootc/gpu-set-stage`
+## `src/buildisopreinstall/usr/libexec/debian-bootc/gpu-set-stage.py`
 
-gpu-set-stage — install-time GPU module set selector (P-513a pattern).
+gpu-set-stage - install-time GPU module set selector (P-513a pattern).
 
 Installer-lane helper (wiki: GPU-Support.md, GPU FINAL, owner 2026-11-03).
 The GPU module set is an install-time variable like the usage profile and
@@ -237,6 +237,14 @@ Commands:
     sets                        print the available set names, one per line
     set <name>                  record the chosen set for the install step
     status                      print the recorded set (empty when none)
+    base <ref>                  record the base image reference for derive
+    derive <name> [base_ref]    build the derived NVIDIA image of the
+                                install (owner 03/11: the bootc-image-
+                                builder lane, proven in P-757) through a
+                                local compose — base payload, the signed
+                                NVIDIA repo and the -nvidia module set
+                                deb; prints and records the derived ref
+    derived                     print the recorded derived image ref
     install <name> [root]       deliver the set to the target root: the
                                 loader policy conf is always copied into
                                 <root>/etc/modprobe.d/, and the set deb is
@@ -366,6 +374,63 @@ Print the recorded set (empty when none).
 
 Returns:
     0 always; the recorded name (possibly empty) goes to stdout.
+```
+
+### `_nvidia_containerfile()`
+
+```text
+Build the derived-image containerfile of an NVIDIA install.
+
+The package list is the payload of the decision (owner 03/11): the base
+payload, the SIGNED NVIDIA repository (NVIDIA's documented cuda-keyring
+method; the proprietary binaries are pulled from NVIDIA's repo at build
+time, never hosted by us) and the gpu-*-nvidia module set deb from the
+DaemonCores APT repo (which pulls its sibling open set and the
+linux-modules-nvidia base). The same-release and single-kernel guards
+of Containerfile.nvidia are enforced verbatim.
+
+Args:
+    set_name: A ``SETS`` entry ending with ``-nvidia``.
+    base: The base image reference of the install.
+
+Returns:
+    The containerfile text.
+```
+
+### `_derive_command()`
+
+```text
+Compose the command that builds the derived image.
+
+The default is the local podman compose of the install-time derivation
+(podman build — the derived image is a container, the bib ISO flow
+deploys it, both proven in P-757: /tmp/bib-proof). The command can be
+fully overridden through DC_GPU_DERIVE_CMD with the {CONTEXT},
+{CONTAINERFILE}, {DERIVED} and {SET} placeholders.
+
+Args:
+    context: Build context directory.
+    containerfile: Path of the generated containerfile.
+    derived: Reference of the image to produce.
+    set_name: The set name recorded in the image label.
+
+Returns:
+    The argument list.
+```
+
+### `cmd_derive()`
+
+```text
+Build the derived NVIDIA image of this install and record its ref.
+
+Args:
+    set_name: One of ``SETS`` with the ``-nvidia`` suffix (the consent
+        gate already ran in the installer step before this command).
+    base: The base image reference (the installer payload ref).
+
+Returns:
+    0 when the derived image exists and its ref was recorded; 1 when
+    the compose failed or the set/open-set mismatch was refused.
 ```
 
 ### `cmd_install()`
