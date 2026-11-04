@@ -1,14 +1,5 @@
 # Handoff — decisions
 
-- **apt2ostree is the NVIDIA derive dependency, re-opened by owner**
-  (2026-11-04 arbitration): the "closed by reject" state is invalid. What the
-  upstream code supports at `d5c3108` — a lockfile pass layered by the tool's
-  own `ostree_combine` on a pulled base deployment ref, one repository per
-  lockfile; gaps: base dpkg `status` conflict yields to the base, stage 2
-  configure not run. Wired as the `DC_GPU_DERIVE_ENGINE=apt2ostree` derive
-  engine of gpu-set-stage; the tool is fetched at live-build from upstream
-  (`apt2ostree-fetch`, pin `d5c31086`), never hosted by us. Page:
-  [iso-installer-design](iso-installer-design).
 - **Variants over duplication** (`fe8ad6a`): ifupdown2 and
  systemd-timesyncd became one overlay-tree class expanded by manifest
  variants, mirroring the DaemonCores-VE conversion of the same
