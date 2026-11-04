@@ -77,17 +77,6 @@ are not yet available we defer silently - the bootc package postinst re-runs
 bootc-finalize as an end-of-transaction backstop, and bootc-finalize is
 idempotent, so the final state is always correct.
 
-## `workflows/bootc-debs-builder/firstbootpostinstall/usr/local/bin/firstboot-user-setup`
-
-firstboot-user-setup
-First-boot TUI for user account and root password setup.
-Launched by firstboot-user-setup.service before getty@tty1.
-Modeled after Raspberry Pi OS userconfig.service.
-
-The interactive wizard creates the user account, sets the root
-password, and configures sudo, the SSH root-login policy, the
-hostname, and the locale/keyboard layout.
-
 ## `workflows/bootc-debs-builder/preinstall/output/bootc/DEBIAN/postinst`
 
 (no header comment)

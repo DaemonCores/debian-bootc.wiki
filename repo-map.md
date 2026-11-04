@@ -33,7 +33,6 @@ debian-bootc builds Debian 13 (Trixie) bootc/OSTree OS images from root-level Co
 │ │ ├── patches/ # upstream patches (e.g. bootupd dpkg patch)
 │ │ ├── bootcpostinstall/ # files shipped in the bootc deb (bootc-finalize, dracut conf, tmpfiles)
 │ │ ├── ostreepostinstall/ # ostree prepare-root.conf
-│ │ ├── firstbootpostinstall/ # firstboot-user-setup script + getty@tty1 drop-in
 │ │ ├── ifupdown2/ # bootc-aware ifupdown2 repack (interfaces, autoconf, domain-set)
 │ │ ├── timesyncpostinstall/ # bootc-aware systemd-timesyncd repack
 │ │ └── kernel/ # inputs of the linux-* packages

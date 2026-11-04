@@ -1,5 +1,10 @@
 # Handoff — known issues
 
+> NOTE 2026-11-04 (owner L12): `firstboot-user-setup` — and every audit row
+> citing it below — is REMOVED from the repo: the tty1 wizard is replaced by
+> the bootc-installer install-time system step (Handoff-Changes 2026-11-04).
+> The rows below are kept as the audit record of the day of the audit.
+
 - **+bootcN bumps escape stale CDN caches**: an identical package
  version can be served stale (+bootc7 learned this); any repack whose
  content changed without a version change must bump the suffix.
@@ -43,7 +48,7 @@ Upstream releases come from `https://api.github.com/repos/<owner>/<repo>/release
 ## Baseline checklist results
 
 **Containerfiles** (`Containerfile`, `Containerfile.minimal`, `Containerfile.iso`):
-- `USER <non-root>`: absent, by design and not a finding. These are bootc OS images (`LABEL containers.bootc=1`, `Containerfile:14`) booted as a root filesystem with systemd as PID 1, not app containers, and the runtime user is created by the first-boot wizard (`workflows/bootc-debs-builder/firstbootpostinstall/usr/local/bin/firstboot-user-setup:233`).
+- `USER <non-root>`: absent, by design and not a finding. These are bootc OS images (`LABEL containers.bootc=1`, `Containerfile:14`) booted as a root filesystem with systemd as PID 1, not app containers, and the runtime user is created at install by the bootc-installer system step (2026-11-04, owner L12: the wizard deb is removed from the image).
 - `display_errors` / `opcache`: N/A, no PHP.
 - `HEALTHCHECK`: explicitly `HEALTHCHECK NONE` with a stated reason (`Containerfile:201-202`, `Containerfile.minimal:291`, `Containerfile.iso:111`). OS images have no runtime container healthcheck, so this is satisfied.
 - `--no-install-recommends`: missing on the main package install (`Containerfile:101`) → [TD-20261018-full-image-install-recommends](tech-debt/TD-20261018-full-image-install-recommends). `rm -rf /var/lib/apt/lists/*` is satisfied globally by the `DPkg::Post-Invoke` hook (`src/debianpreinstall/etc/apt/apt.conf.d/99-apt-clean:1`).
@@ -96,7 +101,7 @@ Upstream releases come from `https://api.github.com/repos/<owner>/<repo>/release
 | Dimension | Outcome | Evidence / reason |
 |---|---|---|
 | Dependencies | findings | bootc stack pins behind upstream (`workflows/bootc-debs-builder/packages.yml:1165`, `:1404`, `:1472`); moving base tags (`Containerfile:5`) |
-| Security | findings | unsanitized DHCP domain in sed (`workflows/bootc-debs-builder/ifupdown2/usr/sbin/domain-set:32-36`); `@main` + `secrets: inherit` (`.github/workflows/pipeline.yml:71`, `:84`); unverified downloads (`workflows/env.yml:74-102`, `workflows/bootc-debs-builder/packages.yml:1311-1175`). Also reviewed and found sound: first-boot wizard input validation and `chpasswd` via printf (`firstboot-user-setup:141`, `:160`, `:241-244`), APT key digest check (`Containerfile:76-80`), and the live polkit rule scoped to `org.tunaos.Installer` |
+| Security | findings | unsanitized DHCP domain in sed (`workflows/bootc-debs-builder/ifupdown2/usr/sbin/domain-set:32-36`); `@main` + `secrets: inherit` (`.github/workflows/pipeline.yml:71`, `:84`); unverified downloads (`workflows/env.yml:74-102`, `workflows/bootc-debs-builder/packages.yml:1311-1175`). Also reviewed and found sound: the wizard input validation and `chpasswd` via printf (file REMOVED 2026-11-04; the install path successors are `valid_root_password` + fisherman `SetRootPassword`), APT key digest check (`Containerfile:76-80`), and the live polkit rule scoped to `org.tunaos.Installer` |
 | Code quality | findings | dead/buggy `resetdomaine` (`domain-set:44-58`); `\|\| true` precedence (`Containerfile:179`, `Containerfile.minimal:267`); orphan polkit rule copy. `packages.yml` is 1713 lines, but it is a declarative per-package manifest, not a god-file |
 | Scalability | N/A: no long-running service, request path, DB or queue in this repo | Output is OS images and `.deb` packages; the only runtime code is one-shot boot scripts (`bootc-finalize`, `ifupdown2-autoconf`, `domain-set`, `firstboot-user-setup`) |
 | Maintainability | findings | hand-synced duplicate phases (`Containerfile.minimal:258`); `src/buildisopreinstall/usr/libexec/debian-bootc/gen-recipe.py` has no tests and hardcodes arch/bootloader (`src/buildisopreinstall/usr/libexec/debian-bootc/gen-recipe.py:33`, `:51`). Runtime tests exist (`workflows/tests.yml`, 42 `- name:` entries) |

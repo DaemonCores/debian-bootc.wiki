@@ -91,7 +91,7 @@ GTK4 wizard, a live user with autologin on tty1, and a polkit rule letting that
 user run fisherman through `pkexec` without a password prompt. `bootc-image-builder`
 converts the result to an ISO through dracut's live squashfs path.
 
-The wizard drives the installation:
+The installer drives the installation:
 
 - the operator selects the target disk and filesystem (the recipe offers Btrfs and XFS);
 - fisherman creates the partitions and calls `bootc install to-filesystem` to deploy the image;
@@ -122,7 +122,7 @@ The CI and package manifests contain arm64 support work, but the installer ISO r
 | Service | Port | Tech | Role |
 |---------|------|------|------|
 | Build environment `ghcr.io/<owner>/<repo>-buildenv` | N/A | buildah, recipe in `workflows/env.yml`, `debian:trixie` base, Rust via rustup [src: file: workflows/env.yml:3] [src: file: workflows/env.yml:15] | Toolchain image the per-package build jobs run inside; rebuilt monthly or on `rebuild_env` dispatch [src: file: workflows/env.yml:5] [src: file: .github/workflows/pipeline.yml:28] |
-| `.deb` builder (`bootc-debs-builder`) | N/A | Shared workflow driven by `workflows/bootc-debs-builder/packages.yml` | Builds 16 custom packages (bootc, ostree, libcomposefs, bootupd, signed GRUB, kernel image + module packages, ifupdown2/systemd-timesyncd repacks, firstboot-user-setup, fisherman, bootc-installer) in dependency waves [src: file: workflows/bootc-debs-builder/packages.yml:2] |
+| `.deb` builder (`bootc-debs-builder`) | N/A | Shared workflow driven by `workflows/bootc-debs-builder/packages.yml` | Builds the custom packages (bootc, ostree, libcomposefs, bootupd, signed GRUB, kernel image + module packages, ifupdown2/systemd-timesyncd repacks, fisherman, bootc-installer) — the former firstboot-user-setup wizard deb is REMOVED (owner L12: replaced by the bootc-installer system step at install) in dependency waves [src: file: workflows/bootc-debs-builder/packages.yml:2] |
 | APT repository `https://daemoncores.github.io/debian-bootc/` | 443 (HTTPS) | GitHub Pages, GPG-signed | Distributes the custom `.deb`s; images trust it through a key pinned by SHA-256 [src: file: Containerfile:54] [src: file: Containerfile:66] [src: file: docs/Handoff-Architecture.md:46] |
 | Full image (`Containerfile`) | N/A | Podman, `Containerfile.base` (`debian:trixie`), bootc/OSTree | General-purpose bootable image: kernel, firmware, SSH, Podman, ifupdown2, first-boot setup, automatic updates on by default [src: file: Containerfile.base:10] [src: file: Containerfile.base:66] [src: commit: cd65120] |
 | Minimal image (`Containerfile.minimal`) | N/A | Podman, `Containerfile.base` (`debian:trixie`), bootc/OSTree | Reduced multi-arch image; one image per tag, automatic updates on by default [src: file: Containerfile.base:10] [src: commit: cd65120] |

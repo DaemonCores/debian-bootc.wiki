@@ -1,3 +1,28 @@
+## 2026-11-04 — the first-boot wizard is replaced by bootc-installer install steps
+
+- Owner order L12: the tty1 TUI wizard (`firstboot-user-setup`) no longer
+  ships in any image. Every wizard step has an install-side path filled by
+  the bootc-installer `system`/`user` steps: user account -> recipe `user`
+  (upstream fisherman `CreateUser`, `u.Groups` applied); root password ->
+  `rootPassword` -> `SetRootPassword` (chpasswd stdin, pre-hashed crypt
+  supported); sudo -> the `sudo` group of the recipe user (installer `sudo`
+  switch); ssh policy -> `sshRootLogin` -> `WriteSSHRootPolicy`
+  (`sshd_config.d/01-permitrootlogin.conf`); hostname -> recipe `hostname`
+  -> upstream `WriteHostname`; hosts bootstrap -> NEW `WriteHostsBootstrap`
+  (fisherman overlay): the 127.0.1.1 line of /etc/hosts is rewritten with
+  the recipe hostname (`<host>.local <host>`), the same line the wizard
+  refreshed; locale / keyboard -> `locale` / `keyboard` -> `WriteLocale`,
+  `WriteKeyboard`.
+- Deleted: `workflows/bootc-debs-builder/firstbootpostinstall/` (script +
+  `getty@tty1.service.d/firstboot.conf`),
+  `preinstall/output/firstboot-user-setup/DEBIAN/control`, the `packages.yml`
+  deb entry, the `Containerfile` package, the Makefile SHELL_SRCS entry,
+  `tests/unit/test_firstboot_helpers.py` and the `firstboot wizard present`
+  boot test (replaced by `firstboot wizard removed`).
+- Added: `tests/unit/test_install_parity.py` — one assertion per wizard
+  step, plus the wizard-remnant-absence checks. Proof: run 41818068561 boot
+  test "PASS firstboot wizard removed" on amd64 AND arm64.
+
 # Handoff — Changes
 
 ## 2026-11-04 — the hosted NVIDIA image (Containerfile.nvidia) is retired

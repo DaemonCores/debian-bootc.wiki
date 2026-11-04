@@ -118,7 +118,7 @@ The tests validate the virtualized reference environment. Hardware-specific firm
 
 The live installer runs the storage and bootc deployment without embedding a default root password. The console first-boot wizard creates the initial user and sets the root password with `chpasswd` before marking setup complete.
 
-This avoids a shared fallback credential, but makes the tty1 setup path part of system recovery. Changes to the getty drop-in or wizard must be tested for interruption and restart behaviour so a failed setup cannot leave the host permanently inaccessible.
+SUPERSEDED (2026-11-04, owner order L12): the tty1 first-boot wizard (`firstboot-user-setup`) is REMOVED entirely — user creation, root password, sudo, ssh policy, hostname, hosts bootstrap, locale and keyboard are every one applied at INSTALL by the `bootc-installer` system step through the recipe: recipe-native fields where the vendued bootc-image-builder supports them (`users` via `user.groups` -> upstream `CreateUser`, `hostname`), fisherman post helpers otherwise (`SetRootPassword`, `WriteSSHRootPolicy`, `WriteLocale`, `WriteKeyboard`, `WriteHostsBootstrap` derived from the hostname). The install path is unit-tested per step in `tests/unit/test_install_parity.py`; the recovery consideration stands on the recipe path: a failed installer step is fatal in fisherman, never a silently unconfigured host.
 
 ## Per-repository image signing key
 

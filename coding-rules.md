@@ -46,7 +46,7 @@ Files: overlay scripts under `src/` and `workflows/bootc-debs-builder/*postinsta
 
 ### Tools
 
-- Linter: shellcheck, global config at `.shellcheckrc` [src: file: .shellcheckrc:1]. Run: `make lint-shell`. Inline `# shellcheck disable=` directives appear in scripts [src: file: workflows/bootc-debs-builder/bootcpostinstall/usr/local/bin/bootc-finalize:10] [src: file: workflows/bootc-debs-builder/firstbootpostinstall/usr/local/bin/firstboot-user-setup:60].
+- Linter: shellcheck, global config at `.shellcheckrc` [src: file: .shellcheckrc:1]. Run: `make lint-shell`. Inline `# shellcheck disable=` directives appear in scripts [src: file: workflows/bootc-debs-builder/bootcpostinstall/usr/local/bin/bootc-finalize:10] [src: file: workflows/bootc-debs-builder/bootcpostinstall/usr/local/bin/bootc-finalize:44].
 - Syntax check: package builds run `bash -n` on shipped scripts as a content check [src: file: workflows/bootc-debs-builder/packages.yml:38].
 - Formatter: shfmt. Run: `make format-shell`.
 - Type checker: N/A — not used in this project.
@@ -58,7 +58,7 @@ Files: overlay scripts under `src/` and `workflows/bootc-debs-builder/*postinsta
 - In build scripts, fatal checks use `test … || { echo "ERROR: …" >&2; exit 1; }` [src: file: workflows/bootc-debs-builder/packages.yml:38] [src: file: workflows/bootc-debs-builder/packages.yml:116] [src: file: workflows/bootc-debs-builder/packages.yml:135].
 - Every package build ends with a `# Content check:` on its output [src: file: workflows/bootc-debs-builder/packages.yml:35] [src: file: workflows/bootc-debs-builder/packages.yml:544] [src: file: workflows/bootc-debs-builder/packages.yml:746].
 - Expand variables with braces and quote them: `"${VAR}"` [src: file: workflows/bootc-debs-builder/packages.yml:24] [src: file: workflows/bootc-debs-builder/packages.yml:38] [src: file: workflows/bootc-debs-builder/packages.yml:115].
-- A `# shellcheck disable=` directive comes with a comment saying why [src: file: workflows/bootc-debs-builder/bootcpostinstall/usr/local/bin/bootc-finalize:9] [src: file: workflows/bootc-debs-builder/firstbootpostinstall/usr/local/bin/firstboot-user-setup:60] [src: file: workflows/bootc-debs-builder/firstbootpostinstall/usr/local/bin/firstboot-user-setup:133].
+- A `# shellcheck disable=` directive comes with a comment saying why [src: file: workflows/bootc-debs-builder/bootcpostinstall/usr/local/bin/bootc-finalize:9] [src: file: workflows/bootc-debs-builder/bootcpostinstall/usr/local/bin/bootc-finalize:44].
 
 ### Common mistakes to avoid
 

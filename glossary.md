@@ -45,7 +45,7 @@ Terms used across `debian-bootc` code, CI and docs. One line per term; follow th
 
 | Term | Definition |
 |------|------------|
-| firstboot-user-setup | First-boot TUI on tty1 that creates the user account and sets the root password [src: file: workflows/bootc-debs-builder/firstbootpostinstall/usr/local/bin/firstboot-user-setup:3]. See [justifications § First-boot credential provisioning](Handoff-Decisions#first-boot-credential-provisioning). |
+| bootc-installer system step | Install-time screen of the GTK installer filling root password, sudo, ssh policy, hostname, locale and keyboard into the recipe [src: file: workflows/bootc-debs-builder/bootc-installer-src/bootc_installer/defaults/system.py:1]. |
 | `ifupdown2-autoconf` | Boot-time generator for `/etc/network/interfaces` (DHCP on first ethernet NIC, DHCPv6 probe); runs only while its marker line is present [src: file: workflows/bootc-debs-builder/ifupdown2/usr/sbin/ifupdown2-autoconf:3]. |
 | `domain-set` | Renders `/etc/hosts` and `/etc/issue` from templates using the global IPv4, short hostname and DHCP domain [src: file: workflows/bootc-debs-builder/ifupdown2/usr/sbin/domain-set:3]. |
 | Networking profiles | The image uses ifupdown2 [src: file: docs/Handoff-Decisions.md:99]. |
@@ -98,4 +98,4 @@ Terms used across `debian-bootc` code, CI and docs. One line per term; follow th
 | DTB | Device Tree Blob, board-specific on arm64 [src: file: docs/building.md:65] |
 | GHCR | GitHub Container Registry [src: file: README.md:87] |
 | ISO | Installer image file produced by `Containerfile.iso` [src: file: Containerfile.iso:5] |
-| TUI | Text user interface (first-boot wizard) [src: file: workflows/bootc-debs-builder/firstbootpostinstall/usr/local/bin/firstboot-user-setup:3] |
+| TUI | Text user interface; the tty1 wizard is REPLACED by the GTK bootc-installer [src: file: workflows/bootc-debs-builder/bootc-installer-src/bootc_installer/defaults/system.py:1] |
