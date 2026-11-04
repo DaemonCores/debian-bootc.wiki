@@ -11,7 +11,7 @@ There is NO separate NVIDIA Containerfile anymore. The proprietary NVIDIA stack 
 ## The derive lane
 
 - The GPU step records the base payload ref (`base`) then runs `derive gpu-<usage>-nvidia`, a local `podman build -q -t <base>-nvidia` of a generated containerfile: the base payload, the signed NVIDIA repo and the GPU set packages [src: file: src/buildisopreinstall/usr/libexec/debian-bootc/gpu-set-stage.py:395]. The compose command is overridable through `DC_GPU_DERIVE_CMD`.
-- The NVIDIA user-space list (`nvidia-driver-libs`, `libcuda1`, `nvidia-smi`, `nvidia-persistenced`, the ICDs, the GSP firmware) is pinned in `NVIDIA_PKGS` [src: file: src/buildisopreinstall/usr/libexec/debian-bootc/gpu-set-stage.py:59]; the module side is the `linux-modules-nvidia` plan deb built in CI from NVIDIA's open-gpu-kernel-modules at the release of the user-space [src: file: workflows/bootc-debs-builder/packages.yml:663].
+- The NVIDIA user-space list (`nvidia-driver-libs`, `libcuda1`, `nvidia-smi`, `nvidia-persistenced`, the ICDs, the GSP firmware) is pinned in `NVIDIA_PKGS` [src: file: src/buildisopreinstall/usr/libexec/debian-bootc/gpu-set-stage.py:59]; the module side is the `linux-modules-nvidia` plan deb built in CI from NVIDIA's open-gpu-kernel-modules at the release of the user-space [src: file: workflows/bootc-debs-builder/packages.yml:654].
 - The generated containerfile carries `LABEL org.daemoncores.requires-eula="nvidia"` [src: file: src/buildisopreinstall/usr/libexec/debian-bootc/gpu-set-stage.py:358].
 
 ## Installer
