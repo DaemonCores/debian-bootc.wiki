@@ -68,7 +68,7 @@ Build-time suites: 11 labelled content checks across the `packages.yml` build sc
 
 - `bootc-finalize`, `policy-rc.d`: no unit tests. The former `firstboot-user-setup` helper tests were REPLACED by `tests/unit/test_install_parity.py` (one assertion per install step: user, root password, sudo, ssh policy, hostname, hosts bootstrap, locale, keyboard, wizard-remnant absence) [src: file: tests/unit/test_install_parity.py:1].
 - `make e2e` has only been exercised up to its prerequisite check (no `/dev/kvm` in the dev container); the full boot path is validated by CI only.
-- Installer ISOs (`Containerfile.iso`, `bootc-installer`): `workflows/tests.yml` has no installer/ISO test; the build only checks that the launcher and GResource bundle exist [src: file: workflows/bootc-debs-builder/packages.yml:1953].
+- Installer ISOs (`Containerfile.iso`, `bootc-installer`): `workflows/tests.yml` has no installer/ISO test; the build only checks that the launcher and GResource bundle exist [src: file: workflows/bootc-debs-builder/packages.yml:1989].
 - `fisherman`: no runtime test in `workflows/tests.yml` [src: file: workflows/bootc-debs-builder/packages.yml:1882].
 - arm64 image: only the boot-stack test is arm64-specific [src: file: workflows/tests.yml:239]; bootloader, btrfs, podman and sshd tests are amd64-only. The other networking tests run on all targets.
 - Raspberry Pi `.img` artifacts (`run_img_rpi`): no boot test in this repo [src: file: .github/workflows/pipeline.yml:44].
