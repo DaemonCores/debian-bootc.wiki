@@ -27,6 +27,7 @@
 * [Building images and the kernel](building)
 * [ISO installer build model](iso-installer-design)
 * [NVIDIA image](nvidia-image)
+* [Optimization figures](optimization-figures)
 * [Testing & quality](testing-quality)
 * [Tech-debt record](Handoff-Known-Issues)
 
