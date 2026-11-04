@@ -48,6 +48,28 @@ So the apt equivalent of "how dnf works in ublue" is a Containerfile `FROM <base
 
 The current flag name is `--installer-payload-ref`, help string "bootc installer payload ref"; the upstream CLI source mentions a former `--bootc-installer-payload-ref` alias that is no longer implemented [src: url: https://raw.githubusercontent.com/osbuild/image-builder/main/cmd/image-builder/bib_cmd.go]. The upstream docs page still uses the pre-rename name [src: url: https://osbuild.org/docs/developer-guide/projects/image-builder/advanced/bootc/isos/], so the binary's `--help` stays the reference — a rename that drifts past `:latest` fails the CI ISO job visibly.
 
+## Re-probe of Question 1 (owner order, 2026-11-03) — same verdict, code-level
+
+The owner decision closing on the NVIDIA user-space at install ("no
+pre-baked user-space, no separate image") reopened the `apt2ostree`
+question. The current upstream master (`d5c3108`) was cloned and read, not
+just the README: the tool is a library whose only image stage is
+`image_from_lockfile()` (`apt2ostree/apt.py:560`, reached from
+`apt2ostree/apt.py:424`) — the input is the aptly lockfile; the build tree
+is an EMPTY ostree repo the caller inits (`README.md:114-116`); no code
+path accepts an existing deployment/stateroot/commit (apt2ostree/ostree.py
+is a named tuple over the build repo's ref name). The from-scratch-only
+verdict holds at code level.
+
+Consequence for the install-time role: the premise stays unachievable, and
+the honest alternatives (dpkg --root of the shipped user-space debs at
+install; an install-time derived-image build; first-update pull) now sit
+in GPU-Support.md, waiting for the owner arbitration (the bootc lane
+stopped there). The gpu-*-nvidia MODULE debs are unaffected — the open
+modules are MIT and delivered by the module-set mechanism.
+
+Decision recorded in [Handoff-Decisions](Handoff-Decisions) .
+
 ## Resolution here
 
 - `apt2ostree` is dropped: it was never an "install with apt onto an image" tool, so the premise is unachievable and no integration of it can exist.
