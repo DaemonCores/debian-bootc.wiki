@@ -231,6 +231,11 @@ The GPU module set is an install-time variable like the usage profile and
 the NVIDIA EULA acceptance: the image ships NONE of the four sets
 (gpu-ia, gpu-gaming, gpu-ia-nvidia, gpu-gaming-nvidia), the installer
 records the choice and this helper delivers it to the deployed target.
+The derive engine is selectable with ``DC_GPU_DERIVE_ENGINE``: ``podman``
+(the bootc-image-builder lane) or ``apt2ostree`` — the owner arbitration
+of 04/11 makes apt2ostree the dependency of the NVIDIA flow: at install
+it composes the derived deployment (the base tree + the NVIDIA user-space
+debs of the signed NVIDIA repo).
 
 Commands:
 
@@ -244,7 +249,13 @@ Commands:
                                 local compose — base payload, the signed
                                 NVIDIA repo and the -nvidia module set
                                 deb; prints and records the derived ref
-    derived                     print the recorded derived image ref
+    derived                         print the recorded derived image ref
+    fetch-tool <dir>                fetch the apt2ostree tool from its
+                                upstream repo (stb-tester/apt2ostree)
+                                into <dir> — live-build step, the tool
+                                is never hosted by us (no licence
+                                redistribution: it is a live clone at
+                                the pin APT2OSTREE_PIN)
     install <name> [root]       deliver the set to the target root: the
                                 loader policy conf is always copied into
                                 <root>/etc/modprobe.d/, and the set deb is
@@ -423,14 +434,110 @@ Returns:
 ```text
 Build the derived NVIDIA image of this install and record its ref.
 
+The engine is the one recorded in ``DC_GPU_DERIVE_ENGINE``: ``podman``
+(default, the proven bib lane) or ``apt2ostree`` (owner arbitration
+04/11: apt2ostree is the dependency of the NVIDIA flow, the tool is
+fetched from upstream at live-build).
+
 Args:
     set_name: One of ``SETS`` with the ``-nvidia`` suffix (the consent
         gate already ran in the installer step before this command).
-    base: The base image reference (the installer payload ref).
+    base: The base image reference (the installer payload ref, or an
+        ``ostree:<repo>#<ref>`` deployment ref for the apt2ostree engine).
 
 Returns:
     0 when the derived image exists and its ref was recorded; 1 when
     the compose failed or the set/open-set mismatch was refused.
+```
+
+### `_parse_ostree_base()`
+
+```text
+Split the ``ostree:<repo>#<ref>`` base reference.
+
+Args:
+    base: The recorded base reference.
+
+Returns:
+    The (repository path, ref) pair.
+
+Raises:
+    ValueError: When the reference does not carry both parts.
+```
+
+### `collected_debs()`
+
+```text
+Return the NVIDIA debs the derivation layers on the base tree.
+
+The set deb and any NVIDIA user-space packages already cached this
+install session come first; missing user-space packages are pulled
+unpinned from the configured repos (`apt-get download`), loudly for each
+miss — the derived deployment the owner asked for carries the proprietary
+user-space, a partial compose refuses to run.
+
+Args:
+    set_name: One of ``SETS`` with the ``-nvidia`` suffix.
+
+Returns:
+    The deb files, one per package.
+```
+
+### `_apt2ostree_driver()`
+
+```text
+Generate the configure.py driver on top of the upstream apt2ostree API.
+
+The build input is only the NVIDIA deb set (the upstream tool composes
+one repository per lockfile, README limitation) in its unpack stage;
+the combine step of the tool layers that tree on the pulled base
+deployment ref, which is the closest model the upstream code supports
+(documented gap: the dpkg metadata of the base tree is not re-merged and
+the maintainer scripts of the NVIDIA debs are not configured).
+
+Args:
+    tool_dir: The directory the upstream tool is fetched at.
+    debs: Package name to deb file.
+    arch: The architecture of the dpkg_base.
+    base: The (repo, ref) of the established deployment.
+    mirror: The local directory the deb file names are served from.
+    set_name: One of ``SETS`` with the ``-nvidia`` suffix.
+
+Returns:
+    The driver source text.
+```
+
+### `cmd_derive_apt2ostree()`
+
+```text
+Compose the derived deployment with the upstream apt2ostree tool.
+
+The tool is the one fetched from stb-tester/apt2ostree at live-build
+(`apt2ostree-fetch`, never hosted by us). The derived ref is committed
+into the base ostree repository next to the established deployment; the
+installer deploys it (`ostree admin deploy <derived ref> in the
+stateroot`), this command never rewrites an established deployment.
+
+Args:
+    set_name: One of ``SETS`` with the ``-nvidia`` suffix.
+    base: The recorded base reference, ``ostree:<repo>#<ref>``.
+
+Returns:
+    0 when the derived ref exists in the base repo; 1 on any refusal.
+```
+
+### `cmd_derive_podman()`
+
+```text
+The bib-lane compose: build the derived container image of this install.
+
+Args:
+    set_name: One of ``SETS`` with the ``-nvidia`` suffix.
+    base: The base payload image reference.
+
+Returns:
+    0 when the derived image exists and its ref was recorded; 1 when
+    the compose failed.
 ```
 
 ### `cmd_install()`
@@ -445,6 +552,23 @@ Args:
 Returns:
     0 when the conf was delivered and the deb install either happened
     or was declined loudly; 1 only when even the conf payload fails.
+```
+
+### `cmd_fetch_tool()`
+
+```text
+Fetch the apt2ostree tool from its upstream repository (live-build).
+
+Never hosted by us: the tool is a live clone of ``stb-tester/apt2ostree``
+checked out at the audited pin, so we neither redistribute a binary nor
+touch the (absent) upstream licence.
+
+Args:
+    dest: The directory to clone the tool in (the live image carries
+        ``/usr/lib/apt2ostree``).
+
+Returns:
+    0 when the pinned checkout exists at dest; 1 when the fetch failed.
 ```
 
 ### `main()`
