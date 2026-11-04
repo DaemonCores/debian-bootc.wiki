@@ -222,4 +222,170 @@ Returns:
 Entry point: dispatch the command line.
 ```
 
+## `src/buildisopreinstall/usr/libexec/debian-bootc/gpu-set-stage`
+
+gpu-set-stage — install-time GPU module set selector (P-513a pattern).
+
+Installer-lane helper (wiki: GPU-Support.md, GPU FINAL, owner 2026-11-03).
+The GPU module set is an install-time variable like the usage profile and
+the NVIDIA EULA acceptance: the image ships NONE of the four sets
+(gpu-ia, gpu-gaming, gpu-ia-nvidia, gpu-gaming-nvidia), the installer
+records the choice and this helper delivers it to the deployed target.
+
+Commands:
+
+    sets                        print the available set names, one per line
+    set <name>                  record the chosen set for the install step
+    status                      print the recorded set (empty when none)
+    install <name> [root]       deliver the set to the target root: the
+                                loader policy conf is always copied into
+                                <root>/etc/modprobe.d/, and the set deb is
+                                pulled from the APT repo when it can be
+                                (apt download pinned to the kernel version
+                                found in <root>/usr/lib/modules, then
+                                dpkg --root=... -i); when the repo is
+                                unreachable the conf-only delivery keeps
+                                going and says so on stderr. Exits 1 only
+                                when even the conf payload is missing.
+
+The set name rides the fisherman recipe (``gpuSet``, written from the
+installer GPU step); ``install`` is idempotent and run by fisherman after
+the deployment, so a re-run over the same target converges.
+
+### `fail()`
+
+```text
+Print an error on stderr and exit with status 1.
+
+Args:
+    message: The error text to report.
+```
+
+### `main_target()`
+
+```text
+Resolve the target root of the delivery.
+
+Args:
+    root: Command-line root argument, or None to read INSTALL_ROOT.
+
+Returns:
+    The target root as a Path.
+```
+
+### `conf_path()`
+
+```text
+Return the shipped conf payload of one set.
+
+Args:
+    name: One of ``SETS``.
+
+Returns:
+    The payload path.
+```
+
+### `kver_of()`
+
+```text
+Read the kernel release the target was deployed with.
+
+Args:
+    root: Target root; the modules live in usr/lib/modules/<kver>.
+
+Returns:
+    The single module directory name, empty when ambiguous.
+```
+
+### `apt_cache_dir()`
+
+```text
+Create and return a scratch directory for the apt downloads.
+
+Returns:
+    The scratch path; falls back to a temporary directory when the
+    default location cannot be created (sandboxed runs, read-only /run).
+```
+
+### `download_deb()`
+
+```text
+Pull one set deb from the APT repo, pinned to the built kernel.
+
+The set debs are versioned ``<kernel version>-1+r1`` (the KDEB_PKGVERSION
+revision of the kernel build): the exact pin is tried first, the unpinned
+candidate second (reported on stderr) — a mismatched build never installs
+silently, the dpkg Depends of the deb refuses it.
+
+Args:
+    name: The set deb name (a ``SETS`` entry).
+    kver: Kernel release the target was deployed with.
+
+Returns:
+    Path of the downloaded deb, or None when no pull can happen.
+```
+
+### `copy_conf()`
+
+```text
+Copy the loader policy conf of one set into the target.
+
+Args:
+    name: One of ``SETS``.
+    root: Target root.
+
+Returns:
+    The conf path inside the target.
+```
+
+### `cmd_sets()`
+
+```text
+List the available set names.
+
+Returns:
+    0 always; the names go to stdout.
+```
+
+### `cmd_set()`
+
+```text
+Record the chosen set for the install step.
+
+Args:
+    name: One of ``SETS``.
+
+Returns:
+    0 on success, 1 for an unknown set.
+```
+
+### `cmd_status()`
+
+```text
+Print the recorded set (empty when none).
+
+Returns:
+    0 always; the recorded name (possibly empty) goes to stdout.
+```
+
+### `cmd_install()`
+
+```text
+Deliver one set to the target: conf always, deb when reachable.
+
+Args:
+    name: One of ``SETS``.
+    root: Target root argument (INSTALL_ROOT honoured otherwise).
+
+Returns:
+    0 when the conf was delivered and the deb install either happened
+    or was declined loudly; 1 only when even the conf payload fails.
+```
+
+### `main()`
+
+```text
+Entry point: dispatch the command line.
+```
+
 <!-- gen:reference end -->
