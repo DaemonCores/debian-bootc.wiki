@@ -30,8 +30,8 @@ Upstream fixes, including bootloader-update and security fixes, do not reach the
 
 ## Where (pointers)
 - `workflows/bootc-debs-builder/packages.yml:1168` — BOOTUPD_VER v0.2.35
-- `workflows/bootc-debs-builder/packages.yml:1307` — OSTREE_VER 2026.1
-- `workflows/bootc-debs-builder/packages.yml:1375` — BOOTC_VER v1.16.2
+- `workflows/bootc-debs-builder/packages.yml:1319` — OSTREE_VER 2026.1
+- `workflows/bootc-debs-builder/packages.yml:1387` — BOOTC_VER v1.16.2
 - `workflows/bootc-debs-builder/bootupd-src/src/packagesystem.rs.patch` — formerly version-bound, rebased on v0.3.2
 - `.github/dependabot.yml` — no coverage of packages.yml pins
 - Upstream tags checked 2026-10-18 via api.github.com/repos/{bootc-dev/bootc,ostreedev/ostree,coreos/bootupd,composefs/composefs}/releases/latest
