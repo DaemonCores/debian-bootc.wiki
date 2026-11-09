@@ -271,6 +271,19 @@ The set name rides the fisherman recipe (``gpuSet``, written from the
 installer GPU step); ``install`` is idempotent and run by fisherman after
 the deployment, so a re-run over the same target converges.
 
+### `flavour_of_kver()`
+
+```text
+Split the flavour segment out of a kernel release string.
+
+Args:
+    kver: A release string like ``7.2.15-x64v3-xanmod1``.
+
+Returns:
+    The flavour segment (``x64v3`` here); ``''`` when the release
+    carries no flavour segment.
+```
+
 ### `fail()`
 
 ```text
@@ -465,6 +478,23 @@ Raises:
     ValueError: When the reference does not carry both parts.
 ```
 
+### `_base_flavour()`
+
+```text
+Read the kernel flavour of an ostree base deployment.
+
+Args:
+    repo: The base repository path.
+    ref: The deployment ref to inspect.
+
+Returns:
+    The flavour segment of the ONE kernel the base carries (the
+    linux-modules-* pairs of the estate are per flavour).
+
+Raises the stage ``fail`` exit when the listing is unreadable or not
+exactly one kernel dir — the derive must never guess a flavour.
+```
+
 ### `collected_debs()`
 
 ```text
@@ -478,6 +508,8 @@ user-space, a partial compose refuses to run.
 
 Args:
     set_name: One of ``SETS`` with the ``-nvidia`` suffix.
+    flavour: The flavour segment of the base kernel; the set deb itself
+        is named <set>-<flavour> since the full matrix exists.
 
 Returns:
     The deb files, one per package.

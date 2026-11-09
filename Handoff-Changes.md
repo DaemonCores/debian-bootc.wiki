@@ -1,3 +1,47 @@
+## 2026-11-09 — the generic baseline kernels are deleted; kernels = the profile estate only
+
+- Owner order (05/11, corrected twice then re-called 18:2x / 18:3x / 18:4x):
+  the `linux-image` generic baseline (its 8 variants: plain x64v1, -x64v2..v4,
+  the 3 arm flavours, -16k) is DELETED from the deb manifest — the kernels are
+  ONLY `linux-image-profile` (ia + vm × 7 flavours, **x64v4 included**); no
+  separate page-size entry anywhere.
+- Page size = PER ARCHITECTURE, never per device (owner 18:3x, corrected 18:4x):
+  the entry-level default `KERNEL_PAGES: "16k"` on EVERY profile including
+  amd64; the 4k is only the AUTOMATIC fallback of the arch that cannot carry
+  the 16 KB granule (armv8.0 / Cortex-A53 class, TGran16 absent) declared by
+  those variants; x86_64 mainline exposes no 16 KB base page at all
+  (PAGE_SHIFT 12 fixed, the pages/* overlays are the arm64 ARM64_*_PAGES
+  Kconfig choice) so its fallback is architectural and documented. The build
+  gates proof the page size off the final `.config` (arm64: 16k on
+  armv8.2-lse/armv9-sve2, 4k on armv8.0). Device names (rpi3/rpi5/…) never
+  appear in a kernel entry — they live only in `kernel-src/modules/embeded/`.
+- Headers republish: the profile class is now the ONLY headers publisher —
+  one linux-headers deb per (profile, flavour), repacked under the
+  `linux-headers-<profile>-<KVER>` name (the plain release string is shared
+  across the profiles of a flavour, so unsuffixed names would collide in the
+  pool at different bytes — the run-41794169405 class of failure). The
+  Module.symvers + .config build tree already ships inside the kernel deb.
+- Module Depends re-anchored to the PROFILE releases: the profile kernel
+  Provides `linux-image-<KVER> (= <kernel version>)` (versioned virtual);
+  `linux-modules-arm-device`, `linux-modules-nvidia` and the gpu sets
+  Depends/seed accordingly. The arm devices pick their kernel BY ARCH CLASS:
+  A53/A72-class devices → armv8.0 (4k), A76-class (Pi 5, RK3588) →
+  armv8.2-lse (16k); RK356x rides armv8.0 (its A55 has no 16 KB granule).
+- The GPU module sets got their FULL FLAVOUR MATRIX (the V4 missing lane,
+  5th owner demand): gpu-ia / gpu-gaming × x64v1..v4 (each Replaces/Depends
+  the exact profile kernel deb `daemoncores-kernel-ia-<KVER>`), the
+  loader-policy debs gpu-<set>-nvidia-<flav>, and gpu-userspace gained the
+  x64v4 builds (gaming-x64v4, ia-x64v4). `linux-modules-nvidia` pairs per
+  flavour seed the IA-profile kernel and Depends the versioned virtual — one
+  pair installs under EITHER profile (the nvidia-pve pairing lives there:
+  same debs, no separate -pve lane). `zfs-module-pve` already carried x64v4.
+- Consumer: gpu-set-stage resolves the base base kernel's flavour (podman:
+  in-container `dpkg-query`; apt2ostree: `ostree ls ... /usr/lib/modules`)
+  and installs the flavour-suffixed set deb.
+- Tests: `make test` = 171 passed + manifest diags + ruff/docs-check green;
+  manifest expansion audited: 47 amd64 / 28 arm64 resolvable debs, zero
+  missing dep, kernels = linux-image-profile only.
+
 ## 2026-11-04 — recipe.json: static template only, catalog generated (P-196b)
 
 - The tracked `src/buildisopreinstall/etc/bootc-installer/recipe.json` kept a
