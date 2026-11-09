@@ -408,9 +408,10 @@ Build the derived-image containerfile of an NVIDIA install.
 The package list is the payload of the decision (owner 03/11): the base
 payload, the SIGNED NVIDIA repository (NVIDIA's documented cuda-keyring
 method; the proprietary binaries are pulled from NVIDIA's repo at build
-time, never hosted by us) and the gpu-*-nvidia module set deb from the
-DaemonCores APT repo (which pulls its sibling open set and the
-linux-modules-nvidia base). The same-release and single-kernel guards
+time, never hosted by us and never one of our debs, owner 05/11 19:3x)
+and the gpu-*-nvidia module set deb from the
+DaemonCores APT repo (which pulls its sibling FUSED open set, carrying
+the open kernel modules). The same-release and single-kernel guards
 are enforced verbatim in the generated containerfile.
 
 Args:
