@@ -144,9 +144,9 @@ See the Test policy parameter above (§ Project parameters). Test manifest: `wor
 | Technology | Version | Role |
 |------------|---------|------|
 | Debian | 13 Trixie (`debian:trixie`, unpinned) [src: file: Containerfile.base:10] | Base OS for images and build env |
-| bootc | latest upstream release, resolved by CI [src: file: workflows/bootc-debs-builder/packages.yml:2166] | Bootable container tooling (built from source) |
+| bootc | latest upstream release, resolved by CI [src: file: workflows/bootc-debs-builder/packages.yml:2210] | Bootable container tooling (built from source) |
 | OSTree | latest upstream release, resolved by CI [src: file: workflows/bootc-debs-builder/packages.yml:262] | Immutable OS deployment |
-| composefs (libcomposefs) | latest upstream release, resolved by CI [src: file: workflows/bootc-debs-builder/packages.yml:1894-1896] | Root filesystem integrity |
+| composefs (libcomposefs) | latest upstream release, resolved by CI [src: file: workflows/bootc-debs-builder/packages.yml:2001-1896] | Root filesystem integrity |
 | bootupd | latest upstream release, resolved by CI [src: file: workflows/bootc-debs-builder/packages.yml:1957] | Bootloader updates |
 | GRUB (BLS-capable, signed) | 1+2.12+9+fedora44 [src: file: workflows/bootc-debs-builder/packages.yml:1104] | EFI bootloader (amd64/arm64) |
 | bootc-installer | 3.0.0+git0290d4f+bootc8 [src: file: workflows/bootc-debs-builder/packages.yml:1990] | Installer for ISOs |
