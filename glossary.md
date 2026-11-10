@@ -6,7 +6,7 @@ Terms used across `debian-bootc` code, CI and docs. One line per term; follow th
 
 | Term | Definition |
 |------|------------|
-| bootc | Bootable OCI container tooling: the OS is shipped as a container image and deployed/updated by `bootc`; built from source here as a `.deb` [src: file: workflows/bootc-debs-builder/packages.yml:2446]. See [architecture](Handoff-Architecture). |
+| bootc | Bootable OCI container tooling: the OS is shipped as a container image and deployed/updated by `bootc`; built from source here as a `.deb` [src: file: workflows/bootc-debs-builder/packages.yml:2450]. See [architecture](Handoff-Architecture). |
 | OSTree | Content-addressed object store for bootable OS trees; provides the atomic `/usr` deployment [src: file: workflows/bootc-debs-builder/preinstall/output/ostree/DEBIAN/control:13]. |
 | composefs / libcomposefs | Integrity-protected filesystem image library used by OSTree; enabled for the root via `[composefs] enabled=yes` [src: file: workflows/bootc-debs-builder/ostreepostinstall/usr/lib/ostree/prepare-root.conf:5]. |
 | `prepare-root.conf` | OSTree config shipped in the `ostree` deb: read-only sysroot plus composefs root [src: file: workflows/bootc-debs-builder/ostreepostinstall/usr/lib/ostree/prepare-root.conf:1]. |

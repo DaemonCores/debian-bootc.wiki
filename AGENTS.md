@@ -144,13 +144,13 @@ See the Test policy parameter above (§ Project parameters). Test manifest: `wor
 | Technology | Version | Role |
 |------------|---------|------|
 | Debian | 13 Trixie (`debian:trixie`, unpinned) [src: file: Containerfile.base:10] | Base OS for images and build env |
-| bootc | latest upstream release, resolved by CI [src: file: workflows/bootc-debs-builder/packages.yml:2229] | Bootable container tooling (built from source) |
-| OSTree | latest upstream release, resolved by CI [src: file: workflows/bootc-debs-builder/packages.yml:2154] | Immutable OS deployment |
-| composefs (libcomposefs) | latest upstream release, resolved by CI [src: file: workflows/bootc-debs-builder/packages.yml:2093] | Root filesystem integrity |
-| bootupd | latest upstream release, resolved by CI [src: file: workflows/bootc-debs-builder/packages.yml:2020] | Bootloader updates |
-| GRUB (BLS-capable, signed) | 1+2.12+9+fedora44 [src: file: workflows/bootc-debs-builder/packages.yml:1558] | EFI bootloader (amd64/arm64) |
-| bootc-installer | 3.0.0+git0290d4f+bootc8 [src: file: workflows/bootc-debs-builder/packages.yml:2383] | Installer for ISOs |
-| fisherman | 0.3.0+git4dc8f1c+bootc1 [src: file: workflows/bootc-debs-builder/packages.yml:2304] | Go tool packaged as `.deb` (requires Go ≥ 1.22) [src: file: workflows/bootc-debs-builder/packages.yml:2567] |
+| bootc | latest upstream release, resolved by CI [src: file: workflows/bootc-debs-builder/packages.yml:2233] | Bootable container tooling (built from source) |
+| OSTree | latest upstream release, resolved by CI [src: file: workflows/bootc-debs-builder/packages.yml:2158] | Immutable OS deployment |
+| composefs (libcomposefs) | latest upstream release, resolved by CI [src: file: workflows/bootc-debs-builder/packages.yml:2097] | Root filesystem integrity |
+| bootupd | latest upstream release, resolved by CI [src: file: workflows/bootc-debs-builder/packages.yml:2024] | Bootloader updates |
+| GRUB (BLS-capable, signed) | 1+2.12+9+fedora44 [src: file: workflows/bootc-debs-builder/packages.yml:1562] | EFI bootloader (amd64/arm64) |
+| bootc-installer | 3.0.0+git0290d4f+bootc8 [src: file: workflows/bootc-debs-builder/packages.yml:2387] | Installer for ISOs |
+| fisherman | 0.3.0+git4dc8f1c+bootc1 [src: file: workflows/bootc-debs-builder/packages.yml:2308] | Go tool packaged as `.deb` (requires Go ≥ 1.22) [src: file: workflows/bootc-debs-builder/packages.yml:2571] |
 | Rust | rustup minimal profile, rustup-init pinned with checksums, default toolchain unpinned [src: file: workflows/env.yml:130] | Builds bootc/bootupd |
 | Podman | unpinned [src: file: README.md:62] | Image build |
 | GitHub Actions (DaemonCores-CI reusable `full-pipeline.yml@main`) | `@main` [src: file: .github/workflows/pipeline.yml:71] | CI/CD: debs, APT repo, images, boot tests, cosign, ISOs |
