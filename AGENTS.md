@@ -145,7 +145,7 @@ See the Test policy parameter above (§ Project parameters). Test manifest: `wor
 |------------|---------|------|
 | Debian | 13 Trixie (`debian:trixie`, unpinned) [src: file: Containerfile.base:10] | Base OS for images and build env |
 | bootc | latest upstream release, resolved by CI [src: file: workflows/bootc-debs-builder/packages.yml:2233] | Bootable container tooling (built from source) |
-| OSTree | latest upstream release, resolved by CI [src: file: workflows/bootc-debs-builder/packages.yml:2158] | Immutable OS deployment |
+| OSTree | latest upstream release, resolved by CI [src: file: workflows/bootc-debs-builder/packages.yml:2183] | Immutable OS deployment |
 | composefs (libcomposefs) | latest upstream release, resolved by CI [src: file: workflows/bootc-debs-builder/packages.yml:2104] | Root filesystem integrity |
 | bootupd | latest upstream release, resolved by CI [src: file: workflows/bootc-debs-builder/packages.yml:2024] | Bootloader updates |
 | GRUB (BLS-capable, signed) | 1+2.12+9+fedora44 [src: file: workflows/bootc-debs-builder/packages.yml:1562] | EFI bootloader (amd64/arm64) |
