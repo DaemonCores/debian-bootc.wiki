@@ -34,7 +34,7 @@
   repository defines NO kernel data dir anymore (workflows/bootc-debs-builder/
   kernel/ removed with git rm); sources: lists dropped for the kernel entries
   (hash via the engine shared term). Wiki citations re-anchored to
-  `.ci/build-deb/kernel-shared/...` (the Makefile-fetched engine clone).
+  `debian-bootc workflows/bootc-debs-builder/kernel-src/...` (the 11-03 engine-store state is superseded by the owner 11-11 move).
 - Engine side: `128d4d0` (patch+kconfig) and `6196ae2` (config, modules
   overlays incl. the new SoC families, pages) hold the data.
 - The VE lane keeps its one allowance: local kernel-pve/kconfig sur-rides

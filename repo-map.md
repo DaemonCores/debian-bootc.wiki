@@ -45,7 +45,7 @@ debian-bootc builds Debian 13 (Trixie) bootc/OSTree OS images from root-level Co
 └── docs/ # agent/human docs, routed from docs/AGENTS.md (see docs/Home.md)
 ```
 
-Sources: [src: file: Containerfile.base:52] [src: file: Containerfile:65] [src: file: Containerfile:106] [src: file: Containerfile.base:25] [src: file: Containerfile.iso:56] [src: file: workflows/bootc-debs-builder/packages.yml:3] [src: file: .ci/build-deb/kernel-shared/config:3] [src: file: .ci/scripts/image-ci/build-arch.sh:378] [src: file: config.yml:2] .
+Sources: [src: file: Containerfile.base:52] [src: file: Containerfile:65] [src: file: Containerfile:106] [src: file: Containerfile.base:25] [src: file: Containerfile.iso:56] [src: file: workflows/bootc-debs-builder/packages.yml:3] [src: file: workflows/bootc-debs-builder/kernel-src/config.cfg:3] [src: file: .ci/scripts/image-ci/build-arch.sh:378] [src: file: config.yml:2] .
 
 Local, untracked tool state (not part of the project): `lancedb/` (empty index directories) and `.kronn/` (ignored via the user's global gitignore).
 
@@ -58,7 +58,7 @@ Local, untracked tool state (not part of the project): `lancedb/` (empty index d
 | `workflows/bootc-debs-builder/packages.yml` | Every custom `.deb`: deps, hashed sources/env, verbatim build script [src: file: workflows/bootc-debs-builder/packages.yml:1] |
 | `workflows/tests.yml` | Runtime tests run over SSH on the QEMU-booted image; every test needs a `diag` [src: file: workflows/tests.yml:9] |
 | `.github/workflows/pipeline.yml` | CI triggers, dispatch inputs and concurrency; delegates to DaemonCores-CI [src: file: .github/workflows/pipeline.yml:18] |
-| `.ci/build-deb/kernel-shared/config` | Base kernel configuration for the common kernel image [src: file: .ci/build-deb/kernel-shared/config:1] |
+| `workflows/bootc-debs-builder/kernel-src/config.cfg` | Base kernel configuration for the common kernel image (the engine keeps no kernel data, owner 11/11) [src: file: workflows/bootc-debs-builder/kernel-src/config.cfg:1] | `.ci/build-deb/kernel-shared/config` REMOVED [src: file: workflows/bootc-debs-builder/kernel-src/config.cfg:1] |
 
 ## Auto-generated files
 
