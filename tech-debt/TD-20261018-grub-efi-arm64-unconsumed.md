@@ -30,7 +30,7 @@ metadata:
 If nothing consumes it, a full GRUB compile and signing run on every cache miss is dead build code, and its pins must still be kept in sync (see [TD-20261018-grub-efi-entries-duplicated-pins](TD-20261018-grub-efi-entries-duplicated-pins)).
 
 ## Where (pointers)
-- `workflows/bootc-debs-builder/packages.yml:1039` — entry
+- `workflows/bootc-debs-builder/packages.yml:1055` — entry
 - `Containerfile:28-30` — arm64 uses u-boot-tools via BOOT_PKG
 - `workflows/bootc-debs-builder/bootcpostinstall/usr/local/bin/bootc-finalize:50` — only grub-efi-amd64-signed queried
 
