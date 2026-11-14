@@ -1,5 +1,47 @@
 # Handoff — current state
 
+## Update 2026-11-13 14:03Z — GHSA hold is version-aware: ostree green, bootc cascade under proof
+
+- `2bf51bd` (DaemonCores-CI, 2026-11-13 13:56:19Z, owner) makes `gate_osv`'s
+  GHSA hold VERSION-AWARE: an advisory holds only while the candidate stays
+  below the highest `patched_versions` it declares; an advisory carrying no
+  patched version holds unconditionally; no candidate version keeps the old
+  behaviour. Ostree 2026.6 (released 2026-10-30) is above every patched range
+  of the five published advisories, so the hold that blocked R-889 is gone —
+  no upstream patch was ever needed.
+- Proof: scoped run `43438078067` (`only_deb=ostree`, tip `3775023`, actor
+  Pikatsuto, 13:56:28Z) concluded **success** at 14:00:51Z: `wave1 (ostree)`
+  amd64 `131928768152` + arm64 `131928825299` Build+Upload success, both
+  `publish` jobs success, Pages publish success. The APT pool
+  (`debs-cache/hashes.json`, 67 keys) now carries `ostree-amd64`,
+  `ostree-arm64`, `libcomposefs-amd64`, `libcomposefs-arm64`.
+- Therefore the missing dependency behind the bootc cascade is in the pool.
+  Scoped proof `43439089249` (`only_deb=bootc`, run_image/iso/update_base/
+  rebuild_env=false, inflight=0 checked in the dispatch command) was dispatched
+  at 14:03:10Z to clear the last two reds of `43367174658`
+  (bootc amd64 `131776542498`, arm64 `131776382641`). Verdict next tick.
+- Standing: `build-deb.sh` still passes an empty prior glob to apt instead of
+  naming `DEPENDANCE ABSENTE`; that hardening remains an owner decision.
+
+## Update 2026-11-13 07:47 — ostree security hold cascades into bootc; publish flake
+
+- Run `43367174658` (full deb, tip `3775023`) carries 4 failures, of which two
+  appeared this tick and are NOT new defects:
+  - `wave2 (bootc) / bootc` arm64 (job `131736739277`) exits 100 on
+    `E: Unsupported file /tmp/prior/libostree_*.deb given on commandline`.
+    The prior pool has no libostree deb because `wave1 (ostree)` is held (see
+    below) — a cascade, not a recipe bug.
+  - `publish` arm64 (job `131737022408`) fails on transport only:
+    `Failed to GetSignedArtifactURL: Unable to make request: ECONNRESET`.
+    Do not cancel for this class; retry scoped once the run completes.
+- Root cause still open: `gate_ghsa` holds `OSTREE_VER` (2 GHSA advisories
+  unpatched on 2026.6, the latest release), the job then dies on
+  `OSTREE_VER: unbound variable`, and `build-deb.sh` passes an empty glob to
+  apt instead of naming the missing dependency. The fix (export the skip flag;
+  `security_gate.sh:279` carries a literal `Bearer ***` so `gate_hold_issue`
+  never opens its hold issue) is blocked by the write-guard classifier —
+  it needs an explicit owner mandate.
+
 ## Update 2026-11-11 21:0x — kernel lane green path + Lint realigned
 
 - The 17 wave0 `cat: kernel-src/kconfig/x86-common.cfg: No such file or
