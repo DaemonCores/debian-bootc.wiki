@@ -16,6 +16,7 @@ Notable: images carry a cosign signature policy — hosts require this repositor
 * [Handoff-Architecture](Handoff-Architecture)
 
 ## Reference set
+* [Architecture (current)](Architecture)
 * [AGENTS (tiered context)](AGENTS)
 * [Glossary](glossary)
 * [Repo map](repo-map)
