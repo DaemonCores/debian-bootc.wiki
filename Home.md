@@ -34,4 +34,4 @@ Notable: images carry a cosign signature policy — hosts require this repositor
 ## Design
 * [Design](Design)
 
-This local wiki clones the compressed-llm handoff format. The repository exposes it as a direct `docs -> ../debian-bootc.wiki` symlink: the former tracked `docs/` tree (reference set, audits, tech-debt) was folded into this wiki in the same commit that removed the directory. If the GitHub wiki is enabled later, point `../debian-bootc.wiki` at `git@github.com:DaemonCores/debian-bootc.wiki.git` and push.
+The repository exposes it as a direct `docs -> ../debian-bootc.wiki` symlink: the former tracked `docs/` tree (reference set, audits, tech-debt) was folded into this wiki in the same commit that removed the directory. If the GitHub wiki is enabled later, point `../debian-bootc.wiki` at `git@github.com:DaemonCores/debian-bootc.wiki.git` and push.
