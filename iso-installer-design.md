@@ -94,7 +94,7 @@ produced `install/nvidia/gpu-gaming-nvidia/derived` in the base repo carrying
 both trees and the NVIDIA-only dpkg `info/*` merge.
 
 Documented gaps of the compose model (exact):
-- `README.md:254-256`: one repository per lockfile — the NVIDIA debs are
+- `README.md:261-263`: one repository per lockfile — the NVIDIA debs are
   their own lockfile pass, layered on the base ref by the combine.
 - The `dpkg/status` file conflict yields to the base tree (the combine puts
   the NVIDIA layer first); the NVIDIA debs are registered to dpkg by the
