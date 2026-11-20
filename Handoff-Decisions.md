@@ -171,3 +171,17 @@ Open point for the owner: the project's own `security` kernel semantic is "recen
 ## 2026-11-20 — No perf/GPU claim before results are good (P-797)
 
 Decision: GPU measurements dropped for now; kernel perf and GPU work are recorded in Handoff-Known-Issues.md to resume later. Nothing is sold on a result that is not yet where it should be. The presentation message is written only after the commits are pushed.
+
+## 2026-11-20 — Kernel package names: versionless, profile + flavour (P-823, P-830)
+
+Decision: the kernel debs are `linux-image-<profile>-<flavour>` and `linux-headers-<profile>-<flavour>` (`ia|vm` × `x64v1..v4|armv8.0|armv8.2-lse|armv9-sve2`), with NO version and NO arch in the name. They Provide `linux-image-minimal-<profile>-<flavour>`, the versioned `linux-image-<KVER> (= version)` and the virtual `daemoncores-kernel` (which they also Conflict with, so one kernel installs at a time). The retired `daemoncores-kernel-<profile>-<KVER>` stays in Conflicts/Replaces for the migration only.
+
+Why: the release string is `7.2.15-ia`/`7.2.15-vm` for every flavour (owner decision 13/11), so a name derived from it gave x64v1..v4 the same Package+Version with different bytes: corrupted `/tmp/prior` on the parallel artifact merge and a collision in reprepro (proof: artifacts x64v1 vs x64v2, same Package/Version, different sha256; run 44729273130 wave1/wave2). The version belongs to the dpkg Version field, so the rolling upgrade replaces the package in place (owner request: name like Debian + `-ia`/`-vm`). The APT channels are per-arch, so the arch does not belong in the name (owner correction).
+
+Alternative rejected: put the flavour in the release string (`7.2.15-ia-x64v1`): contradicts the owner's 13/11 decision (one ABI per profile) and the versionless wish.
+
+Proof: dpkg on a scratch root installs `linux-image-ia-x64v1` then refuses `linux-image-ia-x64v2` (conflict via the shared virtual).
+
+## 2026-11-20 — Edge bump only from a green Full Pipeline (P-831)
+
+Decision: `v0.1.0-edge.<n>` pre-releases are created only by a `workflow_run` on a successful `Full Pipeline` of `main` (not a manual dispatch), tagged on that run's `head_sha`; 188 edge releases/tags without a green run were deleted, 26 kept. Caveat: "green" means the run's conclusion is success; jobs skipped by design count as success.
