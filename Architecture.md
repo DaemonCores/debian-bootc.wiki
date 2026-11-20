@@ -17,6 +17,10 @@ There is no application code: Containerfiles, YAML manifests, filesystem
 overlays, kernel config fragments and one Python helper
 (`src/buildisopreinstall/usr/libexec/debian-bootc/gen-recipe.py`).
 
+## Foundation and derivation model
+
+The repository is meant as a reusable foundation: `Containerfile.base` plus the signed APT repository are what a derived image builds on. The derivation path is the `debian-bootc-template` repository (a `Containerfile` that starts `FROM` this base, an overlay tree, a package manifest and thin callers of the shared pipeline); `proxmox-ve-bootc` and `DaemonCores-VE` follow the same structure. Status: documented, to be re-tested end to end once the base pipeline is repaired.
+
 ## Layers
 
 ```
@@ -52,9 +56,13 @@ scheduled after everything it declares. When neither sources, upstream version,
 env nor build script changed, the published deb is reused instead of rebuilt.
 
 Kernel inputs live in `workflows/bootc-debs-builder/kernel-src/` (config
-fragments, pages, patches) and are built against the shared kernel data exported
-by the engine as `CI_KERNEL_SHARED` (`DaemonCores-CI/build-deb/kernel-shared/`) —
-this repository carries no copy of the shared patch set.
+fragments, pages, patches). They belong to this repository: the build engine
+(`DaemonCores-CI`) keeps no kernel package data and its contract test
+(`DaemonCores-CI/tests/test_kernel_shared.py`) asserts that
+`build-deb/kernel-shared/` no longer exists. Some comments and error messages in
+`packages.yml` and `upstream-track/patch-siblings.yml` still mention
+`kernel-shared/patches-shared.yml`: that is leftover wording of the CI rework in
+progress, not a second source of truth.
 
 The build environment is `workflows/env.yml`, assembled by the shared
 `build-env.yml` workflow with buildah (no Containerfile) into
@@ -100,19 +108,6 @@ argument chosen by `bootc-installer`, not a second image.
 
 `make ci-repo` checks DaemonCores-CI out into `.ci/` and exports it as
 `CI_REPO`; every shared script is invoked from there, never copied.
-
-## Known gaps in the older pages
-
-While verifying this page against the tree, two facts in
-[Handoff-Architecture](Handoff-Architecture) are out of date and were left in
-place rather than rewritten outside a handoff update:
-
-- it lists `Containerfile.minimal`, which does not exist (the variants are
-  `Containerfile`, `Containerfile.iso` and `Containerfile.bib`, all on
-  `Containerfile.base`);
-- it points the kernel inputs at `.ci/build-deb/kernel-shared/`, while the shared
-  data now lives in `DaemonCores-CI/build-deb/kernel-shared/` and reaches the
-  build through `CI_KERNEL_SHARED`.
 
 Open engineering items are tracked in [Handoff-Known-Issues](Handoff-Known-Issues)
 and `tech-debt/`; decisions in [Handoff-Decisions](Handoff-Decisions).

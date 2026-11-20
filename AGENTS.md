@@ -38,7 +38,7 @@ Full grammar and cascade: [agents-md-format v1](https://github.com/DocRoms/Kronn
 
 | Task | Files |
 |------|-------|
-| Change the image (packages, config overlays) — `Containerfile`, `src/debianpreinstall/`, `src/bootcpreinstall/`, `src/debianpostinstall/`, `src/basepostinstall/` [src: file: CONTRIBUTING.md:30] | [architecture](Handoff-Architecture), [justifications](Handoff-Decisions) |
+| Change the image (packages, config overlays) — `Containerfile`, `src/debianpreinstall/`, `src/bootcpreinstall/`, `src/debianpostinstall/`, `src/basepostinstall/` [src: file: CONTRIBUTING.md:40] | [architecture](Handoff-Architecture), [justifications](Handoff-Decisions) |
 | Change build arguments, the kernel selection or the arm64 boot profile — `Containerfile`, `Containerfile.base` [src: file: Containerfile.base:10] | [building](building), [architecture](Handoff-Architecture) |
 | Add/modify a custom `.deb` — `workflows/bootc-debs-builder/packages.yml` + its overlay dirs [src: file: workflows/bootc-debs-builder/packages.yml:1] | [architecture](Handoff-Architecture) |
 | Add/fix a runtime boot test — `workflows/tests.yml` [src: file: workflows/tests.yml:1] | [architecture](Handoff-Architecture) |
@@ -75,7 +75,7 @@ If T0–T2 are insufficient, state which additional file you need and why. Never
 
 ## 2. DO NOT (critical)
 
-- **Add a package build input without declaring it** in that package's `sources`/`env` in `packages.yml` — only declared paths and env are hashed, so the content cache would reuse a stale `.deb` [src: file: workflows/bootc-debs-builder/packages.yml:7] [src: file: CONTRIBUTING.md:47].
+- **Add a package build input without declaring it** in that package's `sources`/`env` in `packages.yml` — only declared paths and env are hashed, so the content cache would reuse a stale `.deb` [src: file: workflows/bootc-debs-builder/packages.yml:7] [src: file: CONTRIBUTING.md:57].
 - **Install Debian's stock kernel** (`linux-image-amd64`/`linux-image-arm64`) in an image — use `linux-image-${KERNEL_VARIANT}-${ARCH}` from the custom deb; a second `/usr/lib/modules/<kver>/` fails bootc lint [src: file: Containerfile:48].
 - **Add a test to `workflows/tests.yml` without a `diag` command** — the harness fails the build if any test lacks one [src: file: workflows/tests.yml:9].
 - **Change the APT signing key URL or default digest anywhere but `Containerfile.base`** — it is the only place that verifies the digest for every image (the CI passes `BOOTC_GPG_SHA256` and `BOOTC_APT_URL` as build arguments to the base build) [src: file: Containerfile.base:53] [src: file: Containerfile.base:54].
@@ -96,13 +96,13 @@ If T0–T2 are insufficient, state which additional file you need and why. Never
 
 | Requirement | Detail |
 |-------------|--------|
-| Container build tool | Podman with `--format docker` [src: file: README.md:62] |
-| Host architecture for local full-image build | amd64 [src: file: README.md:58] |
-| Local build command | `podman build --format docker --build-arg PRODUCT_NAME="debian bootc" -f Containerfile -t debian-bootc:local .` [src: file: README.md:62] |
+| Container build tool | Podman with `--format docker` [src: file: README.md:118] |
+| Host architecture for local full-image build | amd64 [src: file: README.md:114] |
+| Local build command | `podman build --format docker --build-arg PRODUCT_NAME="debian bootc" -f Containerfile -t debian-bootc:local .` [src: file: README.md:118] |
 | Network access | Build fetches the signing key and packages from `https://daemoncores.github.io/debian-bootc` [src: file: Containerfile.base:32] |
 | Image build args | `ARCH`, `BOOT_PKG`, `FIRMWARE_PKGS`, `KERNEL_VARIANT` [src: file: Containerfile:58] — see [building](building) |
 | Package builds | Run in CI inside the `ghcr.io/<owner>/<repo>-buildenv` image defined by `workflows/env.yml` [src: file: workflows/env.yml:5] |
-| CI secrets | `PAT_SECRETS` (required for generation), optional `PAT_PKG`; `APT_GPG_KEY`, `SB_SIGNING_KEY`, `SB_SIGNING_CERT` and the cosign and module keys are generated [src: file: README.md:87] |
+| CI secrets | `PAT_SECRETS` (required for generation), optional `PAT_PKG`; `APT_GPG_KEY`, `SB_SIGNING_KEY`, `SB_SIGNING_CERT` and the cosign and module keys are generated [src: file: README.md:143] |
 
 ---
 
@@ -110,9 +110,9 @@ If T0–T2 are insufficient, state which additional file you need and why. Never
 
 - If no command output: ask user to paste it.
 - Pushes touching only `docs/**` or `**.md` do not trigger the build pipeline [src: file: .github/workflows/pipeline.yml:20]; `docs/` is the wiki (direct symlink), updated in the same commit as the change (pre-commit docs gate).
-- Architecture-specific tests must keep their `arch:` (`amd64`/`arm64`) gate [src: file: workflows/tests.yml:13] [src: file: CONTRIBUTING.md:49].
-- amd64 is the current installation target; arm64 is still being validated [src: file: README.md:20]. CI has been broken since arm64 support work started; arm64 is not functional yet [src: user:maintainer:2026-10-18: disc-dc54c008].
-- Commits: concise imperative, Conventional Commit prefixes encouraged [src: file: CONTRIBUTING.md:54].
+- Architecture-specific tests must keep their `arch:` (`amd64`/`arm64`) gate [src: file: workflows/tests.yml:13] [src: file: CONTRIBUTING.md:59].
+- amd64 is the current installation target; arm64 is still being validated [src: file: README.md:74]. CI has been broken since arm64 support work started; arm64 is not functional yet [src: user:maintainer:2026-10-18: disc-dc54c008].
+- Commits: concise imperative, Conventional Commit prefixes encouraged [src: file: CONTRIBUTING.md:64].
 
 ### Test policy
 
@@ -152,7 +152,7 @@ See the Test policy parameter above (§ Project parameters). Test manifest: `wor
 | bootc-installer | 3.0.0+git0290d4f+bootc8 [src: file: workflows/bootc-debs-builder/packages.yml:2464] | Installer for ISOs |
 | fisherman | 0.3.0+git4dc8f1c+bootc1 [src: file: workflows/bootc-debs-builder/packages.yml:2393] | Go tool packaged as `.deb` (requires Go ≥ 1.22) [src: file: workflows/bootc-debs-builder/packages.yml:2416] |
 | Rust | rustup minimal profile, rustup-init pinned with checksums, default toolchain unpinned [src: file: workflows/env.yml:130] | Builds bootc/bootupd |
-| Podman | unpinned [src: file: README.md:62] | Image build |
+| Podman | unpinned [src: file: README.md:118] | Image build |
 | GitHub Actions (DaemonCores-CI reusable `full-pipeline.yml@main`) | `@main` [src: file: .github/workflows/pipeline.yml:71] | CI/CD: debs, APT repo, images, boot tests, cosign, ISOs |
 | bootc-image-builder | unpinned [src: file: Containerfile.iso:5] | Converts image to ISO |
 | Python 3 | unpinned [src: file: src/buildisopreinstall/usr/libexec/debian-bootc/gen-recipe.py:1] | Installer recipe generation |

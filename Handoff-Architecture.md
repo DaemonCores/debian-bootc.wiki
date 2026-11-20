@@ -23,12 +23,12 @@ The project targets Debian 13 (Trixie). `DaemonCores-VE` consumes the published 
 | Path | Responsibility |
 | --- | --- |
 | `Containerfile` | General-purpose image (the NVIDIA stack is the install-time derived lane, see [nvidia-image](nvidia-image)). |
-| `Containerfile.minimal` | Reduced multi-architecture image definition. |
+| `Containerfile.base` / `Containerfile.bib` | Shared base layers (never published as an image) and the bootc-image-builder build used for installer media. |
 | `src/` | Files copied into the image before and after package installation. |
 | `workflows/bootc-debs-builder/` | Package manifest, build scripts, package metadata, and overlays. |
 | `workflows/env.yml` | Package-builder environment recipe. |
 | `workflows/tests.yml` | Tests executed against a booted image. |
-| `.ci/build-deb/kernel-shared/` | Kernel base config and per-device module overlays, inputs of the `linux-*` packages. |
+| `workflows/bootc-debs-builder/kernel-src/` | Kernel base config, fragments, pages and patch manifests, inputs of the `linux-*` packages (owned by this repository; the build engine keeps no kernel data). |
 | `.github/workflows/pipeline.yml` | Product-specific triggers for the shared pipeline. |
 
 ## Package layer
@@ -47,7 +47,7 @@ Package inputs are hashed. When the source overlay, upstream version, build scri
 
 ## Image layer
 
-The full image installs the package stack, kernel, firmware, SSH, Podman, system administration tools, ifupdown2, and first-boot setup. The minimal image deliberately omits most interactive and server tooling; see [Building images and the kernel](building).
+The full image installs the package stack, kernel, firmware, SSH, Podman, system administration tools, ifupdown2, and first-boot setup. See [Building images and the kernel](building).
 
 Both images adapt the filesystem layout for OSTree:
 
@@ -80,7 +80,7 @@ Architecture-specific tags follow this shape:
 <tag>_<arch>
 ```
 
-Examples include `latest_amd64` and `minimal_arm64`. After all architecture jobs succeed, the workflow publishes the manifest-list tags `latest` and `minimal`. In `both` signing mode, Containerfiles that carry the `org.daemoncores.unsigned-kernel-image` label also get a `<tag>-nosign` twin that differs only by its unsigned kernel.
+An example is `latest_amd64`. After all architecture jobs succeed, the workflow publishes the manifest-list tag `latest`. In `both` signing mode, Containerfiles that carry the `org.daemoncores.unsigned-kernel-image` label also get a `<tag>-nosign` twin that differs only by its unsigned kernel.
 
 ## Installation media
 
@@ -125,7 +125,7 @@ The CI and package manifests contain arm64 support work, but the installer ISO r
 | `.deb` builder (`bootc-debs-builder`) | N/A | Shared workflow driven by `workflows/bootc-debs-builder/packages.yml` | Builds the custom packages (bootc, ostree, libcomposefs, bootupd, signed GRUB, kernel image + module packages, ifupdown2/systemd-timesyncd repacks, fisherman, bootc-installer) — the former firstboot-user-setup wizard deb is REMOVED (owner L12: replaced by the bootc-installer system step at install) in dependency waves [src: file: workflows/bootc-debs-builder/packages.yml:2] |
 | APT repository `https://daemoncores.github.io/debian-bootc/` | 443 (HTTPS) | GitHub Pages, GPG-signed | Distributes the custom `.deb`s; images trust it through a key pinned by SHA-256 [src: file: Containerfile:54] [src: file: Containerfile:66] [src: file: docs/Handoff-Architecture.md:46] |
 | Full image (`Containerfile`) | N/A | Podman, `Containerfile.base` (`debian:trixie`), bootc/OSTree | General-purpose bootable image: kernel, firmware, SSH, Podman, ifupdown2, first-boot setup, automatic updates on by default [src: file: Containerfile.base:10] [src: file: Containerfile.base:66] [src: commit: cd65120] |
-| Minimal image (`Containerfile.minimal`) | N/A | Podman, `Containerfile.base` (`debian:trixie`), bootc/OSTree | Reduced multi-arch image; one image per tag, automatic updates on by default [src: file: Containerfile.base:10] [src: commit: cd65120] |
+| Bootc-image-builder image (`Containerfile.bib`) | N/A | Podman, `Containerfile.base`, osbuild runtime, image-builder rebuilt from source | Builder used for installer media; only the builder binary is rebuilt [src: file: Containerfile.bib:1] |
 | Installer ISO (`Containerfile.iso`) | N/A | `FROM ghcr.io/daemoncores/debian-bootc:latest_${ARCH}`, cage, fisherman, bootc-installer, bootc-image-builder | amd64 live installer; GTK4 wizard drives `bootc install to-filesystem` [src: file: Containerfile.iso:28] [src: file: Containerfile.iso:5] [src: file: docs/Handoff-Architecture.md:97] |
 | Boot test harness | SSH | QEMU/KVM + UEFI, manifest `workflows/tests.yml` | Installs each image to a virtual disk, boots it, runs tests over SSH; a failure blocks the push [src: file: workflows/tests.yml:1] |
 | Container registry GHCR | N/A | OCI registry + cosign (repository key) | Hosts signed images and multi-arch manifest lists [src: file: docs/Handoff-Architecture.md:109] |
@@ -139,7 +139,7 @@ flowchart LR
  envyml["workflows/env.yml"]
  pkgyml["packages.yml + overlays"]
  cf["Containerfile"]
- cfmin["Containerfile.minimal"]
+ cfmin["Containerfile.bib"]
  cfiso["Containerfile.iso"]
  testsyml["workflows/tests.yml"]
  srcdir["src/ overlays"]
@@ -192,7 +192,7 @@ Repo-specific behaviour is expressed as YAML data, not workflow code: `workflows
 Only the declared `sources` paths and non-secret `env` of a package are hashed; an unchanged hash restores the previously published `.deb` instead of rebuilding [src: file: workflows/bootc-debs-builder/packages.yml:7] [src: file: docs/Handoff-Architecture.md:46]. Images use an input hash over Containerfiles, package metadata, base-image digest, arch and update mode [src: file: docs/Handoff-Architecture.md:65]. An undeclared build input produces a stale cache hit.
 
 ### Filesystem overlays plus OSTree layout migration
-Each Containerfile `COPY`s a directory under `src/` whose paths mirror `/` (`debianpreinstall`, `bootcpreinstall`, then `debianpostinstall` or `minimalpostinstall`) [src: file: Containerfile.base:52] [src: file: Containerfile:65] [src: file: Containerfile:106] [src: commit: cd65120]. The final phase relocates `/home`, `/root`, `/mnt`, `/srv`, `/opt` and locale data into `/var` via symlinks and links `/ostree` to `/sysroot/ostree`, so the read-only `/usr` can be swapped atomically [src: file: Containerfile:103]. Kernel relocation and dracut initramfs are done by `bootc-finalize`, also hooked into `/etc/kernel/postinst.d` so downstream images get it automatically [src: file: workflows/bootc-debs-builder/bootcpostinstall/usr/local/bin/bootc-finalize:3] [src: file: workflows/bootc-debs-builder/bootcpostinstall/etc/kernel/postinst.d/zz-bootc-finalize:5].
+Each Containerfile `COPY`s a directory under `src/` whose paths mirror `/` (`debianpreinstall`, `bootcpreinstall`, then `debianpostinstall`) [src: file: Containerfile.base:52] [src: file: Containerfile:65] [src: file: Containerfile:106] [src: commit: cd65120]. The final phase relocates `/home`, `/root`, `/mnt`, `/srv`, `/opt` and locale data into `/var` via symlinks and links `/ostree` to `/sysroot/ostree`, so the read-only `/usr` can be swapped atomically [src: file: Containerfile:103]. Kernel relocation and dracut initramfs are done by `bootc-finalize`, also hooked into `/etc/kernel/postinst.d` so downstream images get it automatically [src: file: workflows/bootc-debs-builder/bootcpostinstall/usr/local/bin/bootc-finalize:3] [src: file: workflows/bootc-debs-builder/bootcpostinstall/etc/kernel/postinst.d/zz-bootc-finalize:5].
 
 ### Test-gated, signed publication
 Images are pushed and cosign-signed only after the QEMU boot tests pass; every test must declare a `diag` command or the harness refuses to run [src: file: workflows/tests.yml:9] [src: file: docs/Handoff-Architecture.md:71]. Trust is pinned end-to-end: APT key bytes checked against `BOOTC_GPG_SHA256`, images signed with the repository's cosign key and verified by hosts [src: file: Containerfile.base:33] [src: file: docs/Handoff-Architecture.md:108].
@@ -216,7 +216,7 @@ Sequence diagrams:
 |------|---------------|--------|
 | Installer | Graphical cage + bootc-installer (GTK4) + fisherman ISO; Anaconda/Kickstart flow replaced [src: file: docs/Handoff-Architecture.md:100] | Done; the relative locale symlink kept for Anaconda compatibility is a leftover rationale |
 | Architectures | arm64 build/test support present in CI, manifests and tests (`arch` gating), ISO amd64-only, full matrix "still being validated" [src: file: docs/Handoff-Architecture.md:116] | Validated amd64 + arm64 tag matrix <!-- TODO: ask user --> whether arm64 ISO is planned |
-| Kernel variant | both images: `KERNEL_VARIANT=minimal` via the `Provides: linux-image-minimal-<arch>` of the custom `daemoncores-kernel-<kver>` (kernel.org tarball plus patches) built from `workflows/bootc-debs-builder/kernel-src/config.cfg` (moved 11/11, owner R-871b: the engine keeps no kernel data) [src: file: workflows/bootc-debs-builder/kernel-src/config.cfg:1] [src: commit: cd65120] | One project kernel per arch for both images (see [minimal](minimal)) |
+| Kernel variant | the image: `KERNEL_VARIANT=minimal` via the `Provides: linux-image-minimal-<arch>` of the custom `daemoncores-kernel-<kver>` (kernel.org tarball plus patches) built from `workflows/bootc-debs-builder/kernel-src/config.cfg` (moved 11/11, owner R-871b: the engine keeps no kernel data) [src: file: workflows/bootc-debs-builder/kernel-src/config.cfg:1] [src: commit: cd65120] | One project kernel per arch |
 | Module signing | In `both` mode modules are always signed and shared by both variants; only the kernel package exists twice (`daemoncores-kernel-<kver>` and `-nosign`) for amd64 and arm64 16 KB; the 4 KB arm64 and U-Boot profiles have no signed variant [src: file: config.yml:4] | N/A — validated by the user in the KT-26..32 plan |
 | Raspberry Pi / Gallium disk images | `run_img_rpi` dispatch opt-in forwarded (default off); `run_img_gallium` intentionally not forwarded [src: file: .github/workflows/pipeline.yml:77] | N/A — Gallium not shipped by this repo |
 

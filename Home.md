@@ -4,6 +4,10 @@
 
 Notable: images carry a cosign signature policy — hosts require this repository's signature for `ghcr.io/daemoncores/debian-bootc` (hosts installed before the policy pick it up on their first update to a signed image, which is the last update they accept without verification).
 
+## Positioning and status
+
+`debian-bootc` is a **Developer Alpha** foundation for building immutable, Debian-based distributions, not a desktop distribution: derived images choose their own packages, services and interface. The OCI base image is a blank Debian template with no graphical interface. The CI/CD is being debugged, a git-flow separation of release channels is a requirement of that rework, and the installer ISOs currently on the Releases are known to be broken. See the repository README for the full status table.
+
 ## Handoff
 * [Handoff-Current-State](Handoff-Current-State)
 * [Handoff-Changes](Handoff-Changes)

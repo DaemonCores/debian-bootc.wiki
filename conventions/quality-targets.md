@@ -4,7 +4,7 @@ Target state declared by the maintainer on 2026-10-18 [src: user:maintainer:2026
 
 ## Why
 
-The goal is faster development and debugging. CI has been broken since arm64 support work started, and arm64 is not functional yet [src: user:maintainer:2026-10-18: disc-dc54c008] [src: file: README.md:20].
+The goal is faster development and debugging. CI has been broken since arm64 support work started, and arm64 is not functional yet [src: user:maintainer:2026-10-18: disc-dc54c008] [src: file: README.md:74].
 
 ## Targets
 
