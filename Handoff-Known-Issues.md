@@ -227,3 +227,11 @@ Not applicable: this repo builds Debian bootc OS images (Containerfiles, shell s
 Not applicable: this repository builds Debian bootc OS container images (Containerfile, Containerfile.minimal, Containerfile.iso, kernel configs, systemd/apt drop-ins) and exposes no HTTP/REST/GraphQL API — the only code is a CLI helper, `src/buildisopreinstall/usr/libexec/debian-bootc/gen-recipe.py`.
 Not applicable: debian-bootc is a bootable OS container image build (Containerfiles, rootfs overlays, shell/Python build scripts) with no database, schema, migrations or ORM layer in the repository.
 Not applicable: this repo builds bootable Debian OS container images (Containerfiles, shell scripts, systemd units) and has no database, HTTP service, frontend or request-serving backend to profile; build-cache and image-size concerns are already tracked by the Docker audit (TD-20261018-iso-cache-order-recipe-before-apt, TD-20261018-full-image-install-recommends).
+
+## 2026-11-20 — Kernel performance and GPU: work to resume later (TODO, NOT DONE)
+
+Owner decision (P-797): no performance or GPU claim is published until the result meets expectations; GPU measurements are dropped for now.
+
+- **Kernel perf.** A/B on the Proxmox server (`7.2.15-ia` vs the stock kernel) measured the whole stack (kernel 7.2 vs 7.0, config, patches), not one patch; the two passes did not run at identical load. Stock was better on hackbench (~18-19%) and fio shm (~6%); `ia` better on pipe (~7%); cyclictest and randmem equal within noise. To do: isolate each patch/config option, identical load, repeated runs, before any claim.
+- **GPU.** Not measured. Hardware available on the server: GTX 1660 (TU116), RTX 2080 Ti (TU102), AMD Cezanne iGPU. To do: define comparable tests (compute and driver stack) per kernel profile.
+- Until then the presentation message states the kernels and GPU drivers as features, with no figure.

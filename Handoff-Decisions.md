@@ -167,3 +167,7 @@ Design proposals from the same conversation, to confirm with the owner before bu
 - Docs to fix: state the delay honestly (Debian security delay + at most 24 h); `SECURITY.md` currently promises a 30-day fix target, to be reworded as best effort.
 
 Open point for the owner: the project's own `security` kernel semantic is "recent mainline with the shipped patches", not a Debian-patched LTS (see `SECURITY.md:39`).
+
+## 2026-11-20 — No perf/GPU claim before results are good (P-797)
+
+Decision: GPU measurements dropped for now; kernel perf and GPU work are recorded in Handoff-Known-Issues.md to resume later. Nothing is sold on a result that is not yet where it should be. The presentation message is written only after the commits are pushed.
