@@ -146,3 +146,24 @@ Keep these jobs isolated from untrusted pull-request code and do not expose writ
 - 2026-11-02 : owner decision, final: the ISO format is bootc-image-builder `--type iso`, imposed. Neither a switch to `generic-iso` nor removing the ISO from the pipeline is acceptable; the earlier / entry asking for such a go is withdrawn by the project (kept above for history). The `no dnf in container` failure is debugged in place. The owner authorises root through pkexec for the local rootful reproduction (single batched popup per the standing rule).
 - 2026-11-02 : the default-resolver declaration of `ifupdown2-autoconf` is reverted and the demand withdrawn by the project. Supersedes the decision above (kept for history).
 - 2026-11-02 : the entry above is SUPERSEDED: the default resolvers of ifupdown2-autoconf are restored by reverting 56a74c1; the project states the fix was validated and must not be undone. Kept above for history. SUPERSEDED by : the project states the latest decision is the removal (never force user DNS, DHCP provides them); stands, 1efaf96 is re-reverted.
+
+## 2026-11-20 — Release channels `stable` / `security` and update policy (TODO, NOT IMPLEMENTED)
+Source: the owner's design conversation (P-790), restated here because the code does not carry it. State of the repo today: only `release.yml` (`edge` on push, `stable` by hand) and the kernel-election gates of `SECURITY.md` exist; there is no `security` image channel and no daily rebuild (the scheduled `pipeline.yml` is monthly, `0 4 1 * *`).
+
+Owner decisions (stated by the owner):
+- `stable`: slow rolling release (about monthly), promoted under MANUAL validation. The monthly scheduled rebuild feeds it.
+- `security`: a channel built on top of the validated `stable`, linked to a reliable vulnerability source, rebuilding the OCI image with security patches about once a day. Why: a critical CVE must not wait for the monthly cycle, and the project is meant to stay current with nobody present.
+- Community project, solo maintainer: best effort, no support contract, no SLA. Docs must not promise more than is delivered.
+- Third-party kernel patches are NOT pinned by hand: the owner cannot judge a diff, and a manual gate would only slow down the legitimate 99%. Automatic resolution + traceability + care delay + advisory gates is the accepted model (already implemented for the kernel, `SECURITY.md:30-39`).
+- A failed build publishes nothing (last good artifact stays), variants fail independently, drift opens an automatic issue (kernel lane: exists).
+
+Design proposals from the same conversation, to confirm with the owner before building (not decided):
+- Daily conditional rebuild: build `FROM stable@sha256:<digest>`, apply only `-security` upgrades, always rebuild from `stable` (never from yesterday's `security`) so layers do not pile up; exit early when no package changed in `trixie-security`; promoting the next `stable` absorbs the patches.
+- Triggers on a real version change in `-security` (not on `no-dsa`/`postponed` tracker entries); Trivy/Grype scan of `stable` for the changelog and a severity threshold.
+- Tags `security` and `security-YYYYMMDD`, cosign signature, SBOM, per-build changelog (packages, CVEs), a "reboot required" indicator (kernel, glibc, systemd), smoke boot test before promotion.
+- Alert when no `security` build succeeded for N hours (a silently broken pipeline voids the promise).
+- Client side, a mechanism and not a policy, in bootc-installer and ujust: drop-in config (for example `/etc/daemoncores/updates.conf`) with modes `off` / `notify` (default) / `auto-stage` / `auto-apply`, channel, maintenance window, severity threshold, jitter, pre/post hooks, automatic `bootc rollback` on failed health check, built on `bootc-fetch-apply-updates.timer`; fleet coordination documented (Kured, FleetLock, Ansible), not reimplemented.
+- Kernel live-patching: deferred, only for "critical + zero downtime + single machine".
+- Docs to fix: state the delay honestly (Debian security delay + at most 24 h); `SECURITY.md` currently promises a 30-day fix target, to be reworded as best effort.
+
+Open point for the owner: the project's own `security` kernel semantic is "recent mainline with the shipped patches", not a Debian-patched LTS (see `SECURITY.md:39`).
