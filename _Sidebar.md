@@ -22,6 +22,7 @@
 * [Conventions: quality targets](conventions/quality-targets)
 * [Gotchas](gotchas/boot-stack-lost-with-no-install-recommends)
 * [Debug & operations](operations/debug-operations)
+* [Image-test categories](image-test-categories)
 * [Reference: Python](reference/Reference-Python)
 * [Reference: Shell](reference/Reference-Shell)
 * [Kernel patches](kernel-patches)
