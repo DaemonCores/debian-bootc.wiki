@@ -235,3 +235,11 @@ Owner decision (P-797): no performance or GPU claim is published until the resul
 - **Kernel perf.** A/B on the Proxmox server (`7.2.15-ia` vs the stock kernel) measured the whole stack (kernel 7.2 vs 7.0, config, patches), not one patch; the two passes did not run at identical load. Stock was better on hackbench (~18-19%) and fio shm (~6%); `ia` better on pipe (~7%); cyclictest and randmem equal within noise. To do: isolate each patch/config option, identical load, repeated runs, before any claim.
 - **GPU.** Not measured. Hardware available on the server: GTX 1660 (TU116), RTX 2080 Ti (TU102), AMD Cezanne iGPU. To do: define comparable tests (compute and driver stack) per kernel profile.
 - Until then the presentation message states the kernels and GPU drivers as features, with no figure.
+
+# Debug note (image-test local replay)
+
+## 2026-11-20 local replay of the CI boot test (image-test.sh) on the published :latest image
+- Symptom: `sudo bash ci-boot.sh` (root pull + image-test.sh prepare/test) fails in install-fs.sh with `E: Sub-process /usr/bin/dpkg returned an error code (1)`, before any boot.
+- Proven cause (docker run of the image, same apt): `command -v bootupd` is empty (the daemon is /usr/libexec/bootupd; the CLI is /usr/bin/bootupctl; the image ships bootupd 0.3.2), so install-fs.sh ran `apt-get install bootupd`. The published APT repo (Release 2026-11-15) offers bootupd 0.4.0, whose postinst fails with `error: grub is not present in metadata`.
+- Fix: test on `bootupctl` in install-fs.sh. Validated live: the replay now reaches `Installation complete!`, and the installed disk boots under QEMU/OVMF Secure Boot (kernel 7.2.15-x64v1-xanmod1, `systemctl is-system-running` = running, SSH reachable).
+- Separate bug to handle: the bootupd 0.4.0 deb postinst (grub metadata absent).
