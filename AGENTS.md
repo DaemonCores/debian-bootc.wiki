@@ -148,7 +148,7 @@ See the Test policy parameter above (§ Project parameters). Test manifest: `wor
 | OSTree | latest upstream release, resolved by CI [src: file: workflows/bootc-debs-builder/packages.yml:2236] | Immutable OS deployment |
 | composefs (libcomposefs) | latest upstream release, resolved by CI [src: file: workflows/bootc-debs-builder/packages.yml:2182] | Root filesystem integrity |
 | bootupd | latest upstream release, resolved by CI [src: file: workflows/bootc-debs-builder/packages.yml:2102] | Bootloader updates |
-| GRUB (BLS-capable, signed) | 1+2.12+9+fedora44 [src: file: workflows/bootc-debs-builder/packages.yml:1614] | EFI bootloader (amd64/arm64) |
+| GRUB (BLS-capable, signed) | 1+2.12+9+fedora44 [src: file: workflows/bootc-debs-builder/packages.yml:1621] | EFI bootloader (amd64/arm64) |
 | bootc-installer | 3.0.0+git0290d4f+bootc8 [src: file: workflows/bootc-debs-builder/packages.yml:2464] | Installer for ISOs |
 | fisherman | 0.3.0+git4dc8f1c+bootc1 [src: file: workflows/bootc-debs-builder/packages.yml:2393] | Go tool packaged as `.deb` (requires Go ≥ 1.22) [src: file: workflows/bootc-debs-builder/packages.yml:2416] |
 | Rust | rustup minimal profile, rustup-init pinned with checksums, default toolchain unpinned [src: file: workflows/env.yml:130] | Builds bootc/bootupd |
