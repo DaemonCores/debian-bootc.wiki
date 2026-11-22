@@ -16,6 +16,11 @@ Args:
     recipe_path: Path to the recipe.json to update in-place (static fields
         kept).
 
+The same document is also written as ``images.json`` next to the recipe: the
+installer reads its catalog (``images``, ``fallback_flatpaks``, ...) from
+``/etc/bootc-installer/images.json`` and only falls back to the file shipped
+in the installer package when it is absent, so the live ISO must carry it.
+
 The script replaces only the ``imgref`` and ``images`` fields; all other fields
 (branding, tour, steps, …) are preserved from the existing file.
 
