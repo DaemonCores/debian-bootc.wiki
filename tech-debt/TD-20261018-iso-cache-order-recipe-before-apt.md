@@ -40,4 +40,4 @@ Move the `RUN apt update && apt install ...` block above the `COPY Containerfile
 `create ticket`
 
 ## Resolution
-The recipe generation (`COPY Containerfile*`, generator `RUN`) now follows the installer-stack `apt install` in `Containerfile.iso`. The generator lives in the `src/buildisopreinstall` overlay, so only `src/buildisopreinstall/sbin` (the `policy-rc.d` guard apt needs) is copied before the apt layer and the whole overlay after it: editing a Containerfile or the generator no longer invalidates the apt layer. Not yet verified by a real ISO build.
+The recipe generation (`COPY Containerfile*`, generator `RUN`) now follows the installer-stack `apt install` in `Containerfile.iso`. The generator lives in the `src/buildisopreinstall` overlay, so only `src/buildisopreinstall/usr/sbin/policy-rc.d` (the `policy-rc.d` guard apt needs) is copied before the apt layer and the whole overlay after it: editing a Containerfile or the generator no longer invalidates the apt layer. Not yet verified by a real ISO build.
