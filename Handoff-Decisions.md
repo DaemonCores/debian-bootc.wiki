@@ -148,7 +148,7 @@ Keep these jobs isolated from untrusted pull-request code and do not expose writ
 - 2026-11-02 : the entry above is SUPERSEDED: the default resolvers of ifupdown2-autoconf are restored by reverting 56a74c1; the project states the fix was validated and must not be undone. Kept above for history. SUPERSEDED by : the project states the latest decision is the removal (never force user DNS, DHCP provides them); stands, 1efaf96 is re-reverted.
 
 ## 2026-11-20 — Release channels `stable` / `security` and update policy (TODO, NOT IMPLEMENTED)
-Source: the owner's design conversation (P-790), restated here because the code does not carry it; the verbatim text (including the automatic pin, care delay and advisory gate) is in [release-channels-security-source](operations/release-channels-security-source). State of the repo today: only `release.yml` (`edge` on push, `stable` by hand) and the kernel-election gates of `SECURITY.md` exist; there is no `security` image channel and no daily rebuild (the scheduled `pipeline.yml` is monthly, `0 4 1 * *`).
+Source: the owner's design conversation (P-790), restated here because the code does not carry it; the full text (including the automatic pin, care delay and advisory gate) is in [release-channels-security-source](operations/release-channels-security-source). State of the repo today: only `release.yml` (`edge` on push, `stable` by hand) and the kernel-election gates of `SECURITY.md` exist; there is no `security` image channel and no daily rebuild (the scheduled `pipeline.yml` is monthly, `0 4 1 * *`).
 
 Owner decisions (stated by the owner):
 - `stable`: slow rolling release (about monthly), promoted under MANUAL validation. The monthly scheduled rebuild feeds it.
@@ -171,7 +171,7 @@ Open point for the owner: the project's own `security` kernel semantic is "recen
 ## 2026-11-23 — Git flow channels edge / stable / security (P-966, P-968)
 - `develop` = edge, `main` = stable; a release is created only on green CI; publications (ISO, img, debs) go INTO the release created for the version, not into one moving release.
 - The APT repo on GitHub Pages is split into three repos/suites: edge, stable, security.
-- The security channel follows the verbatim design in [release-channels-security-source](operations/release-channels-security-source): rebuild FROM `stable@sha256:<digest>`, automatic pin (resolve latest to an exact commit/digest per build, recorded in SBOM and changelog), care delay 24-48 h, advisory gate, critical-CVE bypass. The rolling-release pin is needed so that stable keeps the package versions it had at the time of the release.
+- The security channel follows the design in [release-channels-security-source](operations/release-channels-security-source): rebuild FROM `stable@sha256:<digest>`, automatic pin (resolve latest to an exact commit/digest per build, recorded in SBOM and changelog), care delay 24-48 h, advisory gate, critical-CVE bypass. The rolling-release pin is needed so that stable keeps the package versions it had at the time of the release.
 
 ## 2026-11-20 — No perf/GPU claim before results are good (P-797)
 
