@@ -7,12 +7,12 @@ Operational commands and troubleshooting for debian-bootc. The repo has no `pack
 
 | Action | Command |
 |--------|---------|
-| Build full image (amd64 host) | `make build` (builds `Containerfile.base`, then `Containerfile`) [src: file: Makefile:232] |
+| Build full image (amd64 host) | `make build` (builds `Containerfile.base`, then `Containerfile`) [src: file: Makefile:242] |
 | Build image with an explicit boot package and kernel flavour (amd64) | `podman build --format docker --build-arg ARCH=amd64 --build-arg BOOT_PKG=grub-efi-amd64-signed --build-arg KERNEL_VARIANT=minimal -f Containerfile -t debian-bootc:local .` (build `Containerfile.base` first, see [building](building)) [src: file: docs/building.md:32] |
 | Lint a built image (local equivalent of CI bootc validation) | `podman run --rm debian-bootc:local bootc container lint` [src: file: docs/testing-quality.md:92] |
 | Inspect a built image (shell, no boot) | `podman run --rm -it debian-bootc:local bash` [src: inferred: standard podman usage; the image is Debian-based, `Containerfile:5`] |
 | Start / stop | N/A — no long-running service in this repo. The image is booted only by the CI harness (`bootc install` to a virtual disk, QEMU/KVM + UEFI, SSH) [src: file: workflows/tests.yml:1] |
-| Test (runtime) | Runs in CI on every image build from `workflows/tests.yml`; locally `make e2e IMAGE=<ref>` drives the same harness (needs `/dev/kvm`) [src: file: Makefile:241] |
+| Test (runtime) | Runs in CI on every image build from `workflows/tests.yml`; locally `make e2e IMAGE=<ref>` drives the same harness (needs `/dev/kvm`) [src: file: Makefile:251] |
 | Test (pre-commit smoke) | `make check-shared` (manifest, docstring and build-context gates) and `make test-unit` (pytest) [src: file: Makefile:149] |
 | Deploy (push to `main`) | Triggers the full pipeline; untouched stages auto-skip; `docs/**` / `**.md`-only pushes do not trigger it [src: file: .github/workflows/pipeline.yml:18] |
 | Deploy (manual, stage selection) | `gh workflow run pipeline.yml -f run_debs=true -f run_image=true -f run_iso=true` (also `rebuild_env`, `run_img_rpi`, `sign_modules`) [src: file: .github/workflows/pipeline.yml:26] |
