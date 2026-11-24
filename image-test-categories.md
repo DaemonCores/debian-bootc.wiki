@@ -15,9 +15,9 @@ The boot harness does not run the same checks on every image. It picks a **categ
 |----------|------|--------------|------|---------------|
 | `signed` (**reference**) | amd64 | every plain tag | Secure Boot on, `module.sig_enforce=1` | The most complete and most secured image: the default install. |
 | `unsigned-kernel` | amd64 | every plain tag | Secure Boot on, no `kargs` | What a user gets after unticking module-signature enforcement in the installer. |
-| `signed` (**reference**) | arm64 | every plain tag except `-4k` | Secure Boot on, `module.sig_enforce=1` | Same as amd64, on UEFI arm64. |
-| `unsigned-kernel` | arm64 | every plain tag except `-4k` | Secure Boot on, no `kargs` | Same as amd64. |
-| `uboot` | arm64 | tags ending in `-4k` | Secure Boot off | 4k-page kernel for U-Boot devices, which have no Secure Boot [src: file: workflows/tests.yml:57]. |
+| `signed` (**reference**) | arm64 | every plain tag except `-16k` | Secure Boot on, `module.sig_enforce=1` | Same as amd64, on UEFI arm64. |
+| `unsigned-kernel` | arm64 | every plain tag except `-16k` | Secure Boot on, no `kargs` | Same as amd64. |
+| `page-16k` | arm64 | tags ending in `-16k` | Secure Boot off | The opt-in 16 KB-page kernel image (Pi 5, RK3588) [src: file: workflows/tests.yml:57]. |
 
 Each architecture has exactly one `reference` category [src: file: workflows/tests.yml:18].
 
@@ -31,11 +31,11 @@ Each architecture has exactly one `reference` category [src: file: workflows/tes
   | booted with UEFI Secure Boot enforced | `signed`, `unsigned-kernel` | The `SecureBoot` EFI variable is 1, so the VM really booted the way the category says [src: file: workflows/tests.yml:213]. |
   | signed kernel enforces module signatures | `signed` | `/sys/module/module/parameters/sig_enforce` is `Y` [src: file: workflows/tests.yml:285]. |
   | unsigned-kernel variant does not enforce module signatures | `unsigned-kernel` | The same file is `N`: the `kargs` did their job [src: file: workflows/tests.yml:293]. |
-  | arm64 carries both boot stacks | `signed`, `uboot` (arm64) | GRUB, bootupd and the U-Boot tooling are all installed [src: file: workflows/tests.yml:321]. |
+  | arm64 carries both boot stacks | `signed`, `page-16k` (arm64) | GRUB, bootupd and the U-Boot tooling are all installed [src: file: workflows/tests.yml:321]. |
 
 - An `arch:` key further restricts a test to `amd64` or `arm64`; a test whose architecture does not match is reported as SKIP, not FAIL [src: file: workflows/tests.yml:13].
 
-So `unsigned-kernel` and `uboot` are deliberately short runs: they only prove what makes them different from the reference.
+So `unsigned-kernel` and `page-16k` are deliberately short runs: they only prove what makes them different from the reference.
 
 ## Reading a log
 
@@ -43,7 +43,7 @@ So `unsigned-kernel` and `uboot` are deliberately short runs: they only prove wh
 |----------|---------|
 | `Category: signed ... reference=1` | Full run: every global test plus the `signed` ones. |
 | `Category: unsigned-kernel ... reference=0` | Short run: only the tests listing `unsigned-kernel`. |
-| `Category: uboot ... secure_boot=0` | Short run of a `-4k` tag, booted without Secure Boot. |
+| `Category: page-16k ... secure_boot=0` | Short run of a `-16k` tag, booted without Secure Boot. |
 | `no category of tests.yml matches tag` | The manifest has categories but none fits the tag and architecture: the build fails. Add a category with the right `suffix`. |
 
 ## Adding a category

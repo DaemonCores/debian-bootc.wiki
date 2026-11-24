@@ -152,20 +152,21 @@ folded into `kernel/config` (the `# arm64 built-in` section, former
 `kernel/modules/arm` overlay) and built into the kernel itself, not into a
 separate modules package. amd64 keeps its single kernel.
 
-Images: arm64 defaults to the 16 KB kernel. `Containerfile`
-carries `LABEL org.daemoncores.arm64-4k-image`, which makes
-the CI build the plain arm64 tag on the 16 KB kernel (`KERNEL_SUFFIX=-16k`,
-`ARM_DEVICES="rpi5 rk3588"`) and emit a second arm64-only image tagged `<tag>-4k`
-(for example `latest-4k`) on the 4 KB kernel (empty suffix,
-`ARM_DEVICES="rpi3 rpi4"`). The `-4k` manifest lists cover arm64 only. Raspberry
-Pi 3 and Pi 4 must use the `-4k` image: their cores cannot run the 16 KB kernel.
+Images: the plain arm64 tag is always the 4 KB kernel (empty `KERNEL_SUFFIX`,
+`ARM_DEVICES` = the pre-RK3588 devices), because it is the only one every arm64
+board can run; the ISO derives from it. `Containerfile` carries
+`LABEL org.daemoncores.arm64-16k-image`, which makes the CI emit a second,
+opt-in, arm64-only image tagged `<tag>-16k` (for example `latest-16k`) on the
+16 KB kernel (`KERNEL_SUFFIX=-16k`, `ARM_DEVICES="rpi5 rk3588"`). The `-16k`
+manifest lists cover arm64 only. Raspberry Pi 3 and Pi 4 must use the plain tag:
+their cores cannot run the 16 KB kernel.
 
 Caveats: AArch32 applications need 16 KB-aligned segments on the 16 KB kernel
-(`arch/arm64/Kconfig`), and some software assumes 4 KB pages; the 4 KB image
+(`arch/arm64/Kconfig`), and some software assumes 4 KB pages; the plain tag
 stays the compatible default. Generic UEFI arm64 hardware follows the plain
-tag, so it gets the 16 KB kernel: a core without the 16 KB granule (as the
-Cortex-A53 and Cortex-A72 above) must use the `-4k` image. The granule support of
-other cores was not checked.
+tag, so it gets the 4 KB kernel: only a core known to have the 16 KB granule
+(Pi 5, RK3588) should use the `-16k` image. The granule support of other cores
+was not checked.
 
 Not verified: the kernel was not built or booted with these options;
 `make olddefconfig` cannot run on the current host, so symbol resolution is
