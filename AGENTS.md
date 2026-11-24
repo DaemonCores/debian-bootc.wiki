@@ -44,7 +44,7 @@ Full grammar and cascade: [agents-md-format v1](https://github.com/DocRoms/Kronn
 | Add/fix a runtime boot test — `workflows/tests.yml` [src: file: workflows/tests.yml:1] | [architecture](Handoff-Architecture) |
 | Installer ISO — `Containerfile.iso`, `src/buildisopreinstall/`, `src/buildisopreinstall/usr/libexec/debian-bootc/gen-recipe.py` [src: file: Containerfile.iso:28] | [architecture](Handoff-Architecture) |
 | CI triggers / stage selection — `.github/workflows/pipeline.yml` [src: file: .github/workflows/pipeline.yml:71] | [architecture](Handoff-Architecture) |
-| Versions and release channels (edge on push, stable by hand) — `.github/workflows/release.yml` [src: file: .github/workflows/release.yml:1] | [architecture](Handoff-Architecture) |
+| Versions and release channels (git flow: edge = green develop run, stable = green main run or by hand) — `.github/workflows/release.yml` [src: file: .github/workflows/release.yml:1] | [architecture](Handoff-Architecture) |
 
 **T2 — Search:** if T1 does not cover the task, search `docs/` first and load at most 3 relevant files.
 

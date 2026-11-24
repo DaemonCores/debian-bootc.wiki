@@ -169,7 +169,7 @@ Design proposals from the same conversation, to confirm with the owner before bu
 Open point for the owner: the project's own `security` kernel semantic is "recent mainline with the shipped patches", not a Debian-patched LTS (see `SECURITY.md:39`).
 
 ## 2026-11-23 — Git flow channels edge / stable / security (P-966, P-968)
-- `develop` = edge, `main` = stable; a release is created only on green CI; publications (ISO, img, debs) go INTO the release created for the version, not into one moving release.
+- `develop` = edge, `main` = stable; a release is created only on green CI (implemented as step 1: callers trigger on both branches, release.yml cuts edge for a green develop run and stable for a green main run, DaemonCores-CI dbf8b36); publications (ISO, img, debs) go INTO the release created for the version, not into one moving release.
 - The APT repo on GitHub Pages is split into three repos/suites: edge, stable, security.
 - The security channel follows the design in [release-channels-security-source](operations/release-channels-security-source): rebuild FROM `stable@sha256:<digest>`, automatic pin (resolve latest to an exact commit/digest per build, recorded in SBOM and changelog), care delay 24-48 h, advisory gate, critical-CVE bypass. The rolling-release pin is needed so that stable keeps the package versions it had at the time of the release.
 
