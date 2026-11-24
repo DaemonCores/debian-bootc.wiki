@@ -75,7 +75,7 @@ Terms used across `debian-bootc` code, CI and docs. One line per term; follow th
 | DaemonCores-CI | Shared repo holding the reusable `full-pipeline.yml@main` job graph [src: file: .github/workflows/pipeline.yml:71]. |
 | DaemonCores-VE | Downstream project consuming the published `latest` image as its base [src: file: docs/Handoff-Architecture.md:19]; the reason the full image uses ifupdown2 [src: file: docs/Handoff-Decisions.md:101]. It is the maintainer's renamed fork of Proxmox VE: "Proxmox VE", "Proxmox bootc", "Proxmox-Atomic" and "DaemonCores VE" in code, comments or docs all mean this one project [src: user:maintainer:2026-10-18: disc-dc54c008] [src: file: workflows/bootc-debs-builder/bootcpostinstall/etc/kernel/postinst.d/zz-bootc-finalize:6]. |
 | GHCR | GitHub Container Registry; publishes images and the buildenv [src: file: README.md:143] [src: file: workflows/env.yml:5]. |
-| GitHub Pages APT repo | Signed APT repository served from `https://daemoncores.github.io/debian-bootc` [src: file: Containerfile.base:32] [src: file: README.md:145]. |
+| GitHub Pages APT repo | One signed APT repository per release channel on one site: `https://daemoncores.github.io/debian-bootc/edge` (develop), `/stable` (main), `/security` (rebuilt from stable); the old root URL is no longer served [src: file: Containerfile.base:70]. |
 | GitHub wiki | IS the documentation: `docs/` is a direct symlink to this wiki; pages update in the same commit as the change. |
 | cosign / Sigstore | Image signing with a per-repository key kept in repository secrets, keyless OIDC only as a fallback [src: file: docs/Handoff-Decisions.md:127]. |
 | bootc-image-builder | Tool converting the installer image to an ISO via dracut live squashfs [src: file: Containerfile.iso:5]. |

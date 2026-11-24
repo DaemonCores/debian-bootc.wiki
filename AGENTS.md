@@ -99,7 +99,7 @@ If T0–T2 are insufficient, state which additional file you need and why. Never
 | Container build tool | Podman with `--format docker` [src: file: README.md:118] |
 | Host architecture for local full-image build | amd64 [src: file: README.md:114] |
 | Local build command | `podman build --format docker --build-arg PRODUCT_NAME="debian bootc" -f Containerfile -t debian-bootc:local .` [src: file: README.md:118] |
-| Network access | Build fetches the signing key and packages from `https://daemoncores.github.io/debian-bootc` [src: file: Containerfile.base:32] |
+| Network access | Build fetches the signing key and packages from `https://daemoncores.github.io/debian-bootc/<channel>` (edge, stable or security; the local-build default is stable) [src: file: Containerfile.base:70] |
 | Image build args | `ARCH`, `BOOT_PKG`, `FIRMWARE_PKGS`, `KERNEL_VARIANT` [src: file: Containerfile:58] — see [building](building) |
 | Package builds | Run in CI inside the `ghcr.io/<owner>/<repo>-buildenv` image defined by `workflows/env.yml` [src: file: workflows/env.yml:5] |
 | CI secrets | `PAT_SECRETS` (required for generation), optional `PAT_PKG`; `APT_GPG_KEY`, `SB_SIGNING_KEY`, `SB_SIGNING_CERT` and the cosign and module keys are generated [src: file: README.md:143] |
