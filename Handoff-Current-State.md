@@ -89,7 +89,7 @@
 - bootc-installer: its job in the cancelled runs died in SETUP (2 min), no
   build break — the deb was never rebuilt far enough to fail; nothing in
   these commits touched the bootc-installer recipe. The ruff findings ON
-  bootc-installer-src files (5 modules, docstring/ANN only) are pre-existing
+  bootc_installer files (5 modules, docstring/ANN only) are pre-existing
   lint debt that the lint scope of `make check` does NOT include — a
   separate cleanup lane, not this gate.
 

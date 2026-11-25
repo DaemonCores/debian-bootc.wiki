@@ -18,7 +18,7 @@ There is NO separate NVIDIA Containerfile anymore. The proprietary NVIDIA stack 
 ## Installer
 
 - The EULA consent is asked at the GPU step (`nvidiaConsent`), and the live helper `nvidia-eula-stage` refuses any install path of the derived image until the acceptance is recorded (the `gpu_security` template).
-- With consent the installer deploys the derived ref `<base>-nvidia`, never the clean base: the GPU step overwrites the recipe `imgref` [src: file: workflows/bootc-debs-builder/bootc-installer-src/utils/gpu_config.py:207].
+- With consent the installer deploys the derived ref `<base>-nvidia`, never the clean base: the GPU step overwrites the recipe `imgref` [src: file: workflows/bootc-debs-builder/bootc_installer/utils/gpu_config.py:265].
 
 ## Unchanged
 
