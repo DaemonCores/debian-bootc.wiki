@@ -51,6 +51,24 @@ podman build --format docker \
  -t debian-bootc:local .
 ```
 
+
+## Container guest image (LXC)
+
+`Containerfile.lxc` builds the same Debian trixie userspace for a container
+guest (a Proxmox LXC container, a pvect-ostree stack) instead of a machine.
+The shared base carries the bootc install socle - bootc alone is ~450 MB of
+its ~990 MB - so the image purges `bootc`, the boot/install tools (parted,
+fdisk, dosfstools, cryptsetup, kpartx, mdadm) and the dracut stack, and
+installs only what a guest needs (see the file). It has no kernel, no
+firmware, no bootloader and no GPU user-space: the host owns all of them, so
+the CI builds it like any other image but never boot-tests it (the tag
+`lxc` is in the boot-test skip list of the shared workflow).
+
+    podman build --format docker -f Containerfile.base -t localhost/debian-bootc-base:latest .
+    podman build --format docker -f Containerfile.lxc -t localhost/debian-bootc-lxc:local .
+
+Measured on the local base built from the same sources: ~410 MB after the
+purge, against ~3.4 GB for the machine image.
 ## Kernel and auto-update
 
 - The kernel is not built by the Containerfile: `linux-image-${KERNEL_VARIANT}-${KERNEL_PROFILE}-${_flavour}` is installed (in a `RUN` of its own, after every other package, so the `-nosign` twin shares all the layers before it) from the project APT repository and resolves to the custom `daemoncores-kernel-<kver>` package (published as `linux-image-common_*.deb`) through its `Provides: linux-image-minimal-<arch>`. On arm64 a second kernel with 16 KB pages is published as `linux-image-common-16k_*.deb` and provides `linux-image-minimal-16k-arm64`; the opt-in `<tag>-16k` image installs it through `KERNEL_SUFFIX=-16k`, and the plain arm64 image installs the 4 KB kernel (see [kernel-patches.md](kernel-patches)). The package Conflicts with and Replaces the Debian `linux-image-<kver>` it overlaps, following the ostree package model. Until the kernel build has published its first `.deb`, the install fails because the package exists in no repository (expected).
