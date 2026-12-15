@@ -49,6 +49,22 @@
   never pushed nor fetched there; `/home/gabriel/.cache/debian-bootc-lxc`
   is a separate checkout of the same branch name (tip `53a3892`) where the
   file is untracked. Until the push, cite the clone path.
+- Live state (docs bump, 2026-12-15): the test image
+  `localhost/lxc-purge-test:t` is back in the local store (id `32eb3a013c41`,
+  built 2026-12-15 12:53 UTC), so the 410 MB figure is now measured, not
+  recalled: `podman run --rm --entrypoint sh localhost/lxc-purge-test:t -c
+  'du -smx /'` -> `410 /`. The same container shows the purge list applied:
+  `dpkg -l bootc parted fdisk dosfstools cryptsetup systemd-cryptsetup kpartx
+  mdadm` -> fdisk, cryptsetup, kpartx and mdadm "no packages found";
+  dosfstools, parted and systemd-cryptsetup at status `un` (purged); no
+  `/usr/lib/modules`; Debian 13 (trixie), 210 packages. The image predates
+  commit `3579f3b` (21:44 +0100) by about eight hours, so it is a test build
+  of the same recipe, not a build of that commit.
+- The commit is still unpushed: `git -C
+  /home/gabriel/.cache/debian-bootc-fresh ls-remote origin
+  'refs/heads/feature/tk-12848d-lxc-image'` prints nothing, and that
+  branch's `Containerfile.lxc` blob hashes to `b2bc69c4…` -- the same bytes as
+  the untracked file in `/home/gabriel/.cache/debian-bootc-lxc`.
 
 ## 2026-11-09 — the generic baseline kernels are deleted; kernels = the profile estate only
 
