@@ -11,6 +11,7 @@ debian-bootc builds Debian 13 (Trixie) bootc/OSTree OS images from root-level Co
 ├── Containerfile.base # shared base: debian:trixie + signed APT repo of the custom packages
 ├── Containerfile # image (FROM the base → bootc stack, kernel, SSH, Podman, ifupdown2)
 ├── Containerfile.iso # installer ISO, FROM ghcr.io/daemoncores/debian-bootc:latest_${ARCH}
+├── Containerfile.lxc # kernel-less LXC guest image, FROM the base (CI tag lxc)
 ├── Makefile # single entry point: lint, test, docs, build, e2e
 ├── tests/ # pytest suites: unit/ and integration/
 ├── config.yml # distribution settings: module signing default (nosign|sign|both)

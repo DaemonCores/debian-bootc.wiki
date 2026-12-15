@@ -1,3 +1,21 @@
+## 2026-12-15 — the wiki maps name the LXC recipe; its blob id corrected (#tk-668240)
+
+- `Containerfile.lxc` was missing from the wiki's own maps: `Handoff-File-Map.md`
+  listed the recipes base/iso/bib, and the `repo-map.md` tree listed base, image
+  and iso. A reader landing there could not see the new root recipe; both pages
+  now name it. Additive edits only, nothing removed.
+- Correction to the previous entry: `b2bc69c4…` is the **sha256** of
+  `Containerfile.lxc`, not its git blob id. The blob is `31e37f04…`
+  (`git rev-parse 3579f3b:Containerfile.lxc` in the fresh clone), and the
+  sha256 is `b2bc69c4…` on both sides — the committed blob
+  (`git show 3579f3b:Containerfile.lxc | sha256sum`) and the untracked file of
+  `/home/gabriel/.cache/debian-bootc-lxc` — so the bytes are identical.
+- State unchanged at this pass: the test image `localhost/lxc-purge-test:t` is
+  still the 2026-12-15 12:53 UTC build (id `32eb3a013c41`, predates `3579f3b`);
+  `feature/tk-12848d-lxc-image` is still unpushed; the boot-test skip of the
+  `lxc` tag is still only on DaemonCores-CI
+  `fix/tk-be0319-boot-test-skip-lxc` (origin/main `c2f1ac5`).
+
 ## 2026-12-15 — Containerfile.lxc: a kernel-less guest image (#tk-12848d)
 
 - New root `Containerfile.lxc` builds the Debian trixie userspace for a
