@@ -12,6 +12,17 @@
 - The CI discovers it like every `Containerfile*` at the repo root (tag
   lxc) and builds it on the cached base layers; it has no kernel, so its tag
   is in the boot-test skip list. `building.md` documents it.
+- Correction (verified 2026-12-15): the file is committed as debian-bootc
+  `3579f3b` on `feature/tk-12848d-lxc-image` (not pushed; the main checkout
+  carries no `Containerfile.lxc`). Remeasured 410 MB for the guest image
+  (`podman run --rm --entrypoint sh localhost/lxc-purge-test:t -c 'du -smx /'`)
+  against 3824 MB for the local machine image
+  `localhost/debian-bootc-fix:amd64` (same command); the published `:latest`
+  tag is 3.72 GB (`podman images`), so the 3.4 GB figure above was not
+  reproduced. The boot-test skip is DaemonCores-CI `e210436` (branch
+  `fix/tk-be0319-boot-test-skip-lxc`), not yet on CI main (`origin/main`
+  `c2f1ac5`, default list `iso bib`): until it merges, the `lxc` tag goes
+  through the boot test.
 
 ## 2026-11-09 — the generic baseline kernels are deleted; kernels = the profile estate only
 

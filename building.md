@@ -69,6 +69,13 @@ the CI builds it like any other image but never boot-tests it (the tag
 
 Measured on the local base built from the same sources: ~410 MB after the
 purge, against ~3.4 GB for the machine image.
+
+Correction (verified 2026-12-15): the boot-test skip of the `lxc` tag is not
+on CI main yet (DaemonCores-CI branch `fix/tk-be0319-boot-test-skip-lxc`,
+`e210436`; CI main defaults to `iso bib`), and the machine image measures
+3824 MB locally (`localhost/debian-bootc-fix:amd64`, `du -smx /`), the
+published `:latest` 3.72 GB; the ~3.4 GB figure was not reproduced.
+
 ## Kernel and auto-update
 
 - The kernel is not built by the Containerfile: `linux-image-${KERNEL_VARIANT}-${KERNEL_PROFILE}-${_flavour}` is installed (in a `RUN` of its own, after every other package, so the `-nosign` twin shares all the layers before it) from the project APT repository and resolves to the custom `daemoncores-kernel-<kver>` package (published as `linux-image-common_*.deb`) through its `Provides: linux-image-minimal-<arch>`. On arm64 a second kernel with 16 KB pages is published as `linux-image-common-16k_*.deb` and provides `linux-image-minimal-16k-arm64`; the opt-in `<tag>-16k` image installs it through `KERNEL_SUFFIX=-16k`, and the plain arm64 image installs the 4 KB kernel (see [kernel-patches.md](kernel-patches)). The package Conflicts with and Replaces the Debian `linux-image-<kver>` it overlaps, following the ostree package model. Until the kernel build has published its first `.deb`, the install fails because the package exists in no repository (expected).
