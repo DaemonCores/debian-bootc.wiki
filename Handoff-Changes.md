@@ -34,8 +34,10 @@
   `feature/tk-12848d-lxc-image` (tip `53a3892` at verification time; its
   tree carries no `Containerfile.lxc`). Its purge list still matches this
   entry (bootc, parted, fdisk, dosfstools, cryptsetup, systemd-cryptsetup,
-  kpartx, mdadm). The measurement stands: 410 MB
-  (`podman run --rm --entrypoint sh localhost/lxc-purge-test:t -c 'du -smx /'`).
+  kpartx, mdadm). The 410 MB figure comes from the earlier measurement
+  of this lane (`podman run --rm --entrypoint sh
+  localhost/lxc-purge-test:t -c 'du -smx /'`); that test image is gone
+  from the local store, so it was not re-run in this pass.
   The CI side is real: DaemonCores-CI `e210436` exists as a commit on branch
   `fix/tk-be0319-boot-test-skip-lxc` and is absent from `origin/main`
   (`c2f1ac5`).
