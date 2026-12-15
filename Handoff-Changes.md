@@ -1,3 +1,18 @@
+## 2026-12-15 — Containerfile.lxc: a kernel-less guest image (#tk-12848d)
+
+- New root `Containerfile.lxc` builds the Debian trixie userspace for a
+  container guest (Proxmox LXC, pvect-ostree stack) `FROM` the shared
+  `Containerfile.base`: it purges the bootc install socle (bootc, parted,
+  fdisk, dosfstools, cryptsetup, systemd-cryptsetup, kpartx, mdadm) with its
+  autoremove dependencies and installs only the guest set (login and
+  administration basics). No kernel, firmware, microcode, GRUB/bootupd,
+  wireless, GPU user-space or dracut: the host owns them.
+- Measured 410 MB against 3.4 GB for the machine image (`podman run du -smx /`
+  on a local build from `localhost/debian-bootc-base`).
+- The CI discovers it like every `Containerfile*` at the repo root (tag
+  lxc) and builds it on the cached base layers; it has no kernel, so its tag
+  is in the boot-test skip list. `building.md` documents it.
+
 ## 2026-11-09 — the generic baseline kernels are deleted; kernels = the profile estate only
 
 - Owner order (05/11, corrected twice then re-called 18:2x / 18:3x / 18:4x):
