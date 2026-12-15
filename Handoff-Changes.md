@@ -41,6 +41,14 @@
   The CI side is real: DaemonCores-CI `e210436` exists as a commit on branch
   `fix/tk-be0319-boot-test-skip-lxc` and is absent from `origin/main`
   (`c2f1ac5`).
+- Correction to the correction (2026-12-15, main session): `3579f3b`
+  DOES exist. It is in the clone `/home/gabriel/.cache/debian-bootc-fresh`
+  on `feature/tk-12848d-lxc-image` (`git cat-file -t 3579f3b` -> commit;
+  `git show --stat 3579f3b` -> `Containerfile.lxc | 73 +`). It is missing
+  from the main checkout and from each other worktree because the branch was
+  never pushed nor fetched there; `/home/gabriel/.cache/debian-bootc-lxc`
+  is a separate checkout of the same branch name (tip `53a3892`) where the
+  file is untracked. Until the push, cite the clone path.
 
 ## 2026-11-09 — the generic baseline kernels are deleted; kernels = the profile estate only
 
