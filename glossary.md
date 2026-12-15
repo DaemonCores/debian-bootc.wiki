@@ -49,6 +49,7 @@ Terms used across `debian-bootc` code, CI and docs. One line per term; follow th
 | `ifupdown2-autoconf` | Boot-time generator for `/etc/network/interfaces` (DHCP on first ethernet NIC, DHCPv6 probe); runs only while its marker line is present [src: file: workflows/bootc-debs-builder/ifupdown2/usr/sbin/ifupdown2-autoconf:3]. |
 | `domain-set` | Renders `/etc/hosts` and `/etc/issue` from templates using the global IPv4, short hostname and DHCP domain [src: file: workflows/bootc-debs-builder/ifupdown2/usr/sbin/domain-set:3]. |
 | Networking profiles | The image uses ifupdown2 [src: file: docs/Handoff-Decisions.md:101]. |
+| Networking profiles | The image uses ifupdown2 [src: file: docs/Handoff-Decisions.md:110]. |
 | Installer ISO | Live image from `Containerfile.iso` (cage + bootc-installer + fisherman) converted to ISO by bootc-image-builder [src: file: Containerfile.iso:5]. See [architecture § Installation media](Handoff-Architecture#installation-media). |
 | Online / offline ISO | Online ISO pulls the registry image during install; offline ISO embeds an OCI archive [src: file: docs/Handoff-Architecture.md:104]. |
 | bootc-installer | Graphical GTK4 frontend for bootc OS installation [src: file: workflows/bootc-debs-builder/preinstall/output/bootc-installer/DEBIAN/control:20]. |
@@ -78,6 +79,11 @@ Terms used across `debian-bootc` code, CI and docs. One line per term; follow th
 | GitHub Pages APT repo | One signed APT repository per release channel on one site: `https://daemoncores.github.io/debian-bootc/edge` (develop), `/stable` (main), `/security` (rebuilt from stable); the old root URL is no longer served [src: file: Containerfile.base:70]. |
 | GitHub wiki | IS the documentation: `docs/` is a direct symlink to this wiki; pages update in the same commit as the change. |
 | cosign / Sigstore | Image signing with a per-repository key kept in repository secrets, keyless OIDC only as a fallback [src: file: docs/Handoff-Decisions.md:127]. |
+| DaemonCores-VE | Downstream project consuming the published `latest` image as its base [src: file: docs/Handoff-Architecture.md:19]; the reason the full image uses ifupdown2 [src: file: docs/Handoff-Decisions.md:110]. It is the maintainer's renamed fork of Proxmox VE: "Proxmox VE", "Proxmox bootc", "Proxmox-Atomic" and "DaemonCores VE" in code, comments or docs all mean this one project [src: user:maintainer:2026-10-18: disc-dc54c008] [src: file: workflows/bootc-debs-builder/bootcpostinstall/etc/kernel/postinst.d/zz-bootc-finalize:6]. |
+| GHCR | GitHub Container Registry; publishes images and the buildenv [src: file: README.md:87] [src: file: workflows/env.yml:5]. |
+| GitHub Pages APT repo | Signed APT repository served from `https://daemoncores.github.io/debian-bootc` [src: file: Containerfile.base:32] [src: file: README.md:89]. |
+| GitHub wiki | IS the documentation: `docs/` is a direct symlink to this wiki; pages update in the same commit as the change. |
+| cosign / Sigstore | Image signing with a per-repository key kept in repository secrets, keyless OIDC only as a fallback [src: file: docs/Handoff-Decisions.md:134]. |
 | bootc-image-builder | Tool converting the installer image to an ISO via dracut live squashfs [src: file: Containerfile.iso:5]. |
 | cage | Single-app Wayland compositor hosting the installer [src: file: Containerfile.iso:8]. |
 | shim / Secure Boot | Signed EFI chain staged by `bootc-finalize`; GRUB EFI package signed with `SB_SIGNING_KEY`/`SB_SIGNING_CERT` [src: file: workflows/bootc-debs-builder/bootcpostinstall/usr/local/bin/bootc-finalize:5] [src: file: README.md:146]. |
@@ -94,6 +100,9 @@ Terms used across `debian-bootc` code, CI and docs. One line per term; follow th
 | SB | Secure Boot (`SB_SIGNING_KEY`, `SB_SIGNING_CERT`) [src: file: README.md:146] |
 | PAT | Personal Access Token (`PAT_PKG`, GHCR pull/publish) [src: file: README.md:143] |
 | OIDC | OpenID Connect — GitHub Actions identity, used by cosign only for the keyless fallback [src: file: docs/Handoff-Decisions.md:127] |
+| SB | Secure Boot (`SB_SIGNING_KEY`, `SB_SIGNING_CERT`) [src: file: README.md:90] |
+| PAT | Personal Access Token (`PAT_PKG`, GHCR pull/publish) [src: file: README.md:87] |
+| OIDC | OpenID Connect — GitHub Actions identity, used by cosign only for the keyless fallback [src: file: docs/Handoff-Decisions.md:134] |
 | SBC | Single-board computer (arm64 targets) [src: file: Containerfile:242] |
 | DTB | Device Tree Blob, board-specific on arm64 [src: file: docs/building.md:65] |
 | GHCR | GitHub Container Registry [src: file: README.md:143] |
