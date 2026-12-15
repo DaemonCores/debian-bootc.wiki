@@ -1,3 +1,29 @@
+## 2026-12-15 — Containerfile.lxc read at its commit: what the recipe actually runs (#tk-668240)
+
+- The recipe is committed as `3579f3b` (2026-12-15 21:44:17 +0100, parent
+  `ffebd3a`, the merge of PR #156), 73 lines, git blob `31e37f04…`, sha256
+  `b2bc69c4…`. `feature/tk-12848d-lxc-image` is still unpushed:
+  `git ls-remote origin 'refs/heads/*lxc*'` prints nothing.
+- `ARG BASE_IMAGE` defaults to `localhost/debian-bootc-base:latest`; the CI
+  passes its own base build, so that default only serves a local build.
+- The order matters: the bootc install socle is purged and autoremoved first,
+  then the guest set is installed with `--no-install-recommends` (`adduser
+  sudo locales less nano iproute2 curl dbus openssh-server`). `iproute2` is
+  named again on purpose — the autoremove took it out with the bootc stack.
+- It then copies `src/debianpostinstall` and `src/basepostinstall` and runs
+  `ostree-layout` — the same `/home`, `/root`, `/mnt`, `/srv`, `/opt`
+  symlinks into `/var` as the machine image — and removes
+  `/etc/ssh/ssh_host_*`, so no host key is baked into the image.
+- `HEALTHCHECK NONE` ("a container guest has no runtime healthcheck either");
+  the `IMAGE_VERSION` and `IMAGE_CREATED` labels are stamped after every
+  content layer, defaulting to `unversioned` and `2026-10-30T00:00:00Z`.
+- Live state unchanged at this pass: the test image is still
+  `localhost/lxc-purge-test:t` (`32eb3a013c41`, 9 h old, predates the
+  commit); DaemonCores-CI `origin/main` (`c2f1ac5`) has no `lxc` under
+  `scripts/image-ci/` (grep returns nothing); the main checkout still carries
+  no `Containerfile.lxc`. Pushing the branch, and this wiki branch, stays the
+  owner's act.
+
 ## 2026-12-15 — the wiki maps name the LXC recipe; its blob id corrected (#tk-668240)
 
 - `Containerfile.lxc` was missing from the wiki's own maps: `Handoff-File-Map.md`
