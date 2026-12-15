@@ -24,6 +24,22 @@
   `c2f1ac5`, default list `iso bib`): until it merges, the `lxc` tag goes
   through the boot test.
 
+- Correction (verified 2026-12-15, docs pass): `Containerfile.lxc` is not
+  committed yet. Commit `3579f3b` cited above exists in no debian-bootc
+  object database (`git cat-file -t 3579f3b` -> "Not a valid object name"
+  in the main checkout and in the `debian-bootc-lxc`,
+  `debian-bootc-tk-e8099b` and `debian-bootc-template` trees). The file is
+  untracked (`?? Containerfile.lxc`) in the worktree
+  `/home/gabriel/.cache/debian-bootc-lxc` on branch
+  `feature/tk-12848d-lxc-image` (tip `53a3892` at verification time; its
+  tree carries no `Containerfile.lxc`). Its purge list still matches this
+  entry (bootc, parted, fdisk, dosfstools, cryptsetup, systemd-cryptsetup,
+  kpartx, mdadm). The measurement stands: 410 MB
+  (`podman run --rm --entrypoint sh localhost/lxc-purge-test:t -c 'du -smx /'`).
+  The CI side is real: DaemonCores-CI `e210436` exists as a commit on branch
+  `fix/tk-be0319-boot-test-skip-lxc` and is absent from `origin/main`
+  (`c2f1ac5`).
+
 ## 2026-11-09 — the generic baseline kernels are deleted; kernels = the profile estate only
 
 - Owner order (05/11, corrected twice then re-called 18:2x / 18:3x / 18:4x):
